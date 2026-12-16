@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KhataFlow — Ad-Free Firebase Cloud Ledger</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ecfeff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.2s ease-out; }
+  </style>
+</head>
+<body class="text-zinc-900 antialiased min-h-screen flex justify-center">
+  <!-- App Shell -->
+  <div id="app" class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative overflow-hidden border-x border-cyan-100">
+
+    <!-- ==================== AUTH SCREEN ==================== -->
+    <div id="auth-screen" class="hidden flex-1 flex flex-col justify-between p-6 bg-cyan-50 text-zinc-900 overflow-y-auto">
+      <div class="pt-4">
+        <div class="flex items-center justify-between">
+          <div class="w-11 h-11 rounded-2xl bg-zinc-950 flex items-center justify-center shadow-sm">
+            <i data-lucide="book-open-check" class="w-6 h-6 text-cyan-300"></i>
+          </div>
+          <button id="open-cloud-setup-btn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white hover:bg-cyan-100 border border-cyan-200 text-zinc-800 flex items-center gap-1.5 transition">
+            <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span id="auth-cloud-status">Firebase Setup</span>
+          </button>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-zinc-950 mt-4">KhataFlow</h1>
+        <p class="text-zinc-600 mt-1 text-sm">Ad-free digital Udhar Khata. Sign in with your real email and sync across Android &amp; Web.</p>
+      </div>
+
+      <!-- Auth Card -->
+      <div class="bg-white text-zinc-900 rounded-3xl p-6 shadow-sm border border-cyan-200/80 my-5">
+        <div id="auth-tabs" class="flex rounded-xl bg-cyan-50 p-1 mb-5 border border-cyan-100">
+          <button id="tab-login" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-zinc-950 text-cyan-100 shadow-xs transition">Sign In</button>
+          <button id="tab-signup" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg text-zinc-600 transition">Create Account</button>
+        </div>
+
+        <form id="auth-form" class="space-y-3.5">
+          <div id="signup-fields" class="hidden space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Business / Shop Name *</label>
+              <input id="auth-business" type="text" placeholder="e.g. Sharma General Store" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Owner Name</label>
+              <input id="auth-owner" type="text" placeholder="e.g. Rajesh Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Real Email (Gmail / Email) *</label>
+            <input id="auth-identifier" type="email" required placeholder="e.g. yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider">Password *</label>
+              <button id="forgot-password-link" type="button" class="text-xs font-semibold text-cyan-800 hover:underline">Forgot Password?</button>
+            </div>
+            <input id="auth-password" type="password" required placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
+          </div>
+
+          <p id="auth-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 px-3 py-2 rounded-lg"></p>
+          <p id="auth-success" class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg"></p>
+
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-sm transition">Sign In</button>
+        </form>
+
+        <!-- Forgot Password Flow (Firebase Email Reset Link) -->
+        <div id="forgot-panel" class="hidden space-y-3.5">
+          <div class="flex items-center gap-2 mb-1">
+            <button id="back-to-login-btn" type="button" class="p-1 rounded-lg hover:bg-cyan-50 text-zinc-700">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h2 class="text-base font-bold text-zinc-950">Reset Password via Gmail</h2>
+          </div>
+          <p class="text-xs text-zinc-500">Enter your registered Gmail. Firebase will send a secure password-reset link directly to your inbox.</p>
+
+          <form id="forgot-send-form" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Registered Email</label>
+              <input id="forgot-email" type="email" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 focus:border-zinc-950 outline-none text-sm" />
+            </div>
+            <button id="forgot-send-btn" type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-sm transition">Send Reset Link to Gmail</button>
+          </form>
+
+          <p id="forgot-msg" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></p>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-cyan-100 text-center">
+          <button id="demo-login-btn" type="button" class="text-xs font-semibold text-cyan-800 hover:text-zinc-950">Try Instant Demo Account →</button>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-zinc-500 pb-2">Zero Ads • Firebase Spark Free • Cloud Synced</p>
+    </div>
+
+    <!-- ==================== PIN LOCK SCREEN ==================== -->
+    <div id="pin-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 bg-zinc-950 text-white">
+      <div class="w-14 h-14 rounded-2xl bg-cyan-950 border border-cyan-800 flex items-center justify-center mb-4">
+        <i data-lucide="lock" class="w-7 h-7 text-cyan-300"></i>
+      </div>
+      <h2 class="text-xl font-bold">Enter App PIN</h2>
+      <p id="pin-business-name" class="text-zinc-400 text-xs mt-1 mb-6">Locked for security</p>
+      <div class="flex gap-3 mb-6">
+        <input id="pin-unlock-input" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-2xl font-bold py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-cyan-400 outline-none" />
+      </div>
+      <p id="pin-error" class="hidden text-xs text-rose-400 mb-3">Incorrect PIN. Try again.</p>
+      <button id="pin-unlock-btn" type="button" class="px-8 py-2.5 rounded-xl bg-cyan-300 hover:bg-cyan-200 text-zinc-950 font-bold text-sm transition">Unlock</button>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="main-shell" class="hidden flex-1 flex flex-col h-screen">
+
+      <!-- TOP HEADER -->
+      <header id="main-header" class="bg-zinc-950 text-white px-4 pt-3.5 pb-3 shrink-0">
+        <div class="flex items-center justify-between gap-2">
+          <button id="account-switcher-btn" type="button" class="flex items-center gap-2.5 text-left min-w-0">
+            <div id="header-avatar" class="w-8 h-8 rounded-lg bg-cyan-200 text-zinc-950 flex items-center justify-center font-extrabold text-sm shrink-0">S</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <h1 id="header-business-name" class="font-bold text-base truncate">My Business</h1>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] text-zinc-400">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span>
+                <span id="sync-label">Saved locally</span>
+              </div>
+            </div>
+          </button>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="sync-now-btn" type="button" title="Sync Now" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button id="header-settings-btn" type="button" title="Account & Settings" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 transition">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW: HOME (KHATABOOK-STYLE LEDGER) -->
+      <main id="view-home" class="flex-1 flex flex-col overflow-hidden bg-white">
+        <div class="bg-cyan-50 px-3.5 pt-3 pb-3 border-b border-cyan-100 shrink-0">
+          <div class="bg-white rounded-2xl border border-cyan-200/80 shadow-xs overflow-hidden">
+            <div class="grid grid-cols-2 divide-x divide-cyan-100 py-3 px-2 text-center">
+              <div>
+                <p class="text-[11px] font-medium text-zinc-500">You will give</p>
+                <p id="total-give" class="text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
+              </div>
+              <div>
+                <p class="text-[11px] font-medium text-zinc-500">You will get</p>
+                <p id="total-get" class="text-lg font-extrabold text-emerald-600 mt-0.5">₹0</p>
+              </div>
+            </div>
+            <div class="bg-cyan-50/70 border-t border-cyan-100 px-3.5 py-2 flex items-center justify-between text-xs">
+              <span class="text-zinc-600">Net: <strong id="net-balance" class="text-zinc-950">₹0</strong></span>
+              <button id="open-reports-shortcut" type="button" class="flex items-center gap-1 font-bold text-cyan-800 hover:text-zinc-950 uppercase tracking-wide text-[11px]">
+                View Report <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-3.5 pt-2.5 pb-2 space-y-2 border-b border-cyan-100 bg-white shrink-0">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="search-customer" type="text" placeholder="Search Customer" class="w-full pl-9 pr-3 py-2 bg-cyan-50/50 rounded-xl border border-cyan-200/80 text-sm focus:border-zinc-950 focus:bg-white outline-none" />
+            </div>
+            <select id="sort-customer" class="text-xs font-semibold bg-cyan-50/50 border border-cyan-200/80 rounded-xl px-2.5 py-2 text-zinc-700 outline-none shrink-0">
+              <option value="recent">Recent</option>
+              <option value="high">Highest ₹</option>
+              <option value="name">Name A-Z</option>
+            </select>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button data-filter="all" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 text-cyan-100 whitespace-nowrap">All</button>
+            <button data-filter="get" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-zinc-700 border border-cyan-200 whitespace-nowrap">You'll Get</button>
+            <button data-filter="give" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-zinc-700 border border-cyan-200 whitespace-nowrap">You'll Give</button>
+            <button data-filter="settled" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-zinc-700 border border-cyan-200 whitespace-nowrap">Settled</button>
+          </div>
+        </div>
+
+        <div id="customer-list" class="flex-1 overflow-y-auto divide-y divide-cyan-100/80 pb-24"></div>
+
+        <button id="add-customer-fab" type="button" class="absolute bottom-20 right-4 flex items-center gap-2 bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-xs uppercase tracking-wide px-4 py-3 rounded-full shadow-lg border border-cyan-300/30 transition active:scale-95">
+          <i data-lucide="user-plus" class="w-4 h-4 text-cyan-300"></i>
+          <span>Add Customer</span>
+        </button>
+      </main>
+
+      <!-- VIEW: CUSTOMER DETAIL LEDGER -->
+      <section id="view-customer-detail" class="hidden flex-1 flex flex-col overflow-hidden bg-cyan-50/40 absolute inset-0 z-20">
+        <div class="bg-zinc-950 text-white px-4 py-3 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="back-to-home-btn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-800">
+              <i data-lucide="arrow-left" class="w-5 h-5 text-cyan-200"></i>
+            </button>
+            <div id="detail-avatar" class="w-9 h-9 rounded-full bg-cyan-200 text-zinc-950 flex items-center justify-center font-bold text-sm shrink-0">A</div>
+            <div class="min-w-0">
+              <h2 id="detail-name" class="font-bold text-base truncate">Customer Name</h2>
+              <p id="detail-phone" class="text-xs text-zinc-400 truncate">+91 9876543210</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="edit-customer-btn" type="button" title="Edit Customer" class="p-2 rounded-lg hover:bg-zinc-800 text-cyan-200">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button id="delete-customer-btn" type="button" title="Delete Customer" class="p-2 rounded-lg hover:bg-zinc-800 text-rose-300">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white px-4 py-3 border-b border-cyan-100 flex items-center justify-between shrink-0">
+          <div>
+            <p id="detail-balance-label" class="text-xs font-semibold text-zinc-500 uppercase">You will get</p>
+            <p id="detail-balance-amount" class="text-2xl font-extrabold text-emerald-600">₹0</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="remind-whatsapp-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 text-cyan-900 border border-cyan-200 hover:bg-cyan-100 text-xs font-semibold transition">
+              <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i> Remind
+            </button>
+            <button id="export-customer-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 text-zinc-800 hover:bg-zinc-200 text-xs font-semibold transition">
+              <i data-lucide="download" class="w-4 h-4"></i> CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="transaction-list" class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5"></div>
+
+        <div class="bg-white border-t border-cyan-100 p-3 grid grid-cols-2 gap-3 shrink-0">
+          <button id="btn-you-gave" type="button" class="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i> YOU GAVE ₹
+          </button>
+          <button id="btn-you-got" type="button" class="py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+            <i data-lucide="arrow-down-left" class="w-4 h-4"></i> YOU GOT ₹
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW: REPORTS -->
+      <main id="view-reports" class="hidden flex-1 overflow-y-auto bg-cyan-50/40 p-4 pb-24 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-zinc-900">Business Report</h2>
+          <button id="export-all-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-950 text-cyan-200 text-xs font-semibold hover:bg-zinc-800">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export All CSV
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white p-3.5 rounded-2xl border border-cyan-200/80 shadow-xs">
+            <p class="text-xs text-zinc-500 font-medium">Total Customers</p>
+            <p id="report-customer-count" class="text-2xl font-extrabold text-zinc-900 mt-1">0</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-cyan-200/80 shadow-xs">
+            <p class="text-xs text-zinc-500 font-medium">Total Entries</p>
+            <p id="report-tx-count" class="text-2xl font-extrabold text-zinc-900 mt-1">0</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs">
+          <h3 class="text-sm font-bold text-zinc-900 mb-3">Receivable vs Payable</h3>
+          <div class="relative h-56">
+            <canvas id="report-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs">
+          <h3 class="text-sm font-bold text-zinc-900 mb-2">Top Pending Receivables</h3>
+          <div id="report-top-list" class="space-y-2 text-sm"></div>
+        </div>
+      </main>
+
+      <!-- VIEW: SETTINGS & FIREBASE CLOUD -->
+      <main id="view-settings" class="hidden flex-1 overflow-y-auto bg-cyan-50/40 p-4 pb-24 space-y-4">
+        <h2 class="text-lg font-bold text-zinc-900">Account &amp; Cloud Sync</h2>
+
+        <form id="profile-form" class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+              <i data-lucide="store" class="w-4 h-4 text-cyan-700"></i> Business Profile
+            </h3>
+            <span id="settings-email-badge" class="text-[11px] font-medium text-zinc-500 truncate max-w-[160px]"></span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-500 mb-1">Business Name</label>
+            <input id="set-business" type="text" required class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 mb-1">Owner Name</label>
+              <input id="set-owner" type="text" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 mb-1">UPI ID (for reminders)</label>
+              <input id="set-upi" type="text" placeholder="shop@upi" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-xs transition">Save Profile</button>
+        </form>
+
+        <form id="cloud-form" class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i> Firebase Spark Cloud
+            </h3>
+            <span id="cloud-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-50 text-zinc-700 border border-cyan-200">Not Connected</span>
+          </div>
+          <p class="text-xs text-zinc-500">Connect your Firebase Web App config so anyone can sign up with Gmail, reset passwords via email, and sync Firestore ledgers.</p>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-500 mb-1">Firebase API Key</label>
+            <input id="fb-api-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 mb-1">Auth Domain</label>
+              <input id="fb-auth-domain" type="text" placeholder="app.firebaseapp.com" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-500 mb-1">Project ID</label>
+              <input id="fb-project-id" type="text" placeholder="my-khata-app" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-xs transition">Save &amp; Sync</button>
+            <button id="cloud-clear-btn" type="button" class="px-3 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-zinc-800 font-semibold text-xs border border-cyan-200">Disconnect</button>
+          </div>
+        </form>
+
+        <div class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-cyan-700"></i> Security &amp; Backup
+          </h3>
+          <div class="flex items-center justify-between py-1">
+            <div>
+              <p class="text-xs font-semibold text-zinc-800">4-Digit App PIN Lock</p>
+              <p class="text-[11px] text-zinc-500">Require PIN when opening the app</p>
+            </div>
+            <button id="toggle-pin-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-50 border border-cyan-200 text-zinc-800 text-xs font-semibold">Set PIN</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-cyan-100">
+            <button id="backup-json-btn" type="button" class="py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-zinc-800 text-xs font-semibold">Download Backup</button>
+            <label class="py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-zinc-800 text-xs font-semibold text-center cursor-pointer">
+              Restore Backup
+              <input id="restore-json-input" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition">
+          Sign Out of Account
+        </button>
+      </main>
+
+      <!-- BOTTOM NAVIGATION BAR -->
+      <nav id="bottom-nav" class="bg-white border-t border-cyan-100 grid grid-cols-3 py-2 px-2 shrink-0 z-10">
+        <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-zinc-950">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span class="text-[11px] font-bold">Parties</span>
+        </button>
+        <button data-nav="reports" type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-zinc-400">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="text-[11px] font-semibold">Reports</span>
+        </button>
+        <button data-nav="settings" type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-zinc-400">
+          <i data-lucide="user-cog" class="w-5 h-5"></i>
+          <span class="text-[11px] font-semibold">Account</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="modal-cloud-setup" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-3 border border-cyan-100">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-zinc-950">Connect Firebase Spark</h3>
+          <button id="close-cloud-setup-btn" type="button" class="p-1 rounded-lg hover:bg-cyan-50">
+            <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
+          </button>
+        </div>
+        <p class="text-xs text-zinc-500">Paste your Firebase Web App details from Firebase Console → Project Settings.</p>
+        <form id="modal-cloud-form" class="space-y-2.5">
+          <input id="modal-fb-api-key" type="password" required placeholder="apiKey (e.g. AIzaSy...)" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+          <input id="modal-fb-auth-domain" type="text" required placeholder="authDomain (e.g. my-app.firebaseapp.com)" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+          <input id="modal-fb-project-id" type="text" required placeholder="projectId (e.g. my-app)" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-xs">Save Firebase Config</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="modal-customer" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="modal-customer-title" class="text-base font-bold text-zinc-950">Add New Customer</h3>
+          <button id="close-customer-modal" type="button" class="p-1.5 rounded-lg hover:bg-cyan-50">
+            <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
+          </button>
+        </div>
+        <form id="customer-form" class="space-y-3.5">
+          <input id="cust-id" type="hidden" />
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 mb-1">Customer Name *</label>
+            <input id="cust-name" type="text" required placeholder="e.g. Amit Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 mb-1">Mobile Number</label>
+            <input id="cust-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 mb-1">Address / Note (Optional)</label>
+            <input id="cust-note" type="text" placeholder="e.g. Main Market, Dehradun" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-bold text-sm">Save Customer</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="modal-tx" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="modal-tx-title" class="text-base font-bold">Add Entry</h3>
+          <button id="close-tx-modal" type="button" class="p-1.5 rounded-lg hover:bg-cyan-50">
+            <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
+          </button>
+        </div>
+        <form id="tx-form" class="space-y-3.5">
+          <input id="tx-id" type="hidden" />
+          <input id="tx-type" type="hidden" />
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 mb-1">Amount (₹) *</label>
+            <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl border border-cyan-200 text-2xl font-extrabold outline-none focus:border-zinc-950" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1">Date</label>
+              <input id="tx-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-600 mb-1">Bill / Ref No.</label>
+              <input id="tx-bill" type="text" placeholder="Optional" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-600 mb-1">Details / Item Note</label>
+            <input id="tx-note" type="text" placeholder="e.g. Ration items, cash received" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+          </div>
+          <div class="flex gap-2">
+            <button id="tx-save-btn" type="submit" class="flex-1 py-3 rounded-xl text-white font-bold text-sm">Save Entry</button>
+            <button id="tx-delete-btn" type="button" class="hidden px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="modal-accounts" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-zinc-950">Switch Business Account</h3>
+          <button id="close-accounts-modal" type="button" class="p-1.5 rounded-lg hover:bg-cyan-50">
+            <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
+          </button>
+        </div>
+        <div id="accounts-list" class="space-y-2 max-h-60 overflow-y-auto mb-3"></div>
+        <button id="add-new-account-btn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-zinc-950 font-semibold text-sm hover:bg-cyan-100">+ Sign In with Another Email</button>
+      </div>
+    </div>
+
+    <div id="modal-confirm" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-xl border border-cyan-100">
+        <h3 id="confirm-title" class="text-base font-bold text-zinc-950">Confirm</h3>
+        <p id="confirm-message" class="text-xs text-zinc-600 mt-1.5 mb-4"></p>
+        <input id="confirm-input" type="password" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" class="hidden w-full px-3 py-2 mb-4 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+        <div class="flex gap-2">
+          <button id="confirm-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-zinc-100 text-zinc-700 font-semibold text-xs">Cancel</button>
+          <button id="confirm-ok-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-zinc-950 text-cyan-100 border border-cyan-400/30 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== DEFAULT FIREBASE CONFIG ====================
+      // Paste your Firebase Web App config here before building your Android APK
+      // so every user who installs your app connects automatically!
+      const DEFAULT_FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyBZfmTo6UGLVxm4VldyW9SuCgdtaUcaf0E',
+        authDomain: 'khatabook-bae61.firebaseapp.com',
+        projectId: 'khatabook-bae61'
+      };
+
+      // ==================== STORAGE HELPERS ====================
+      const STORAGE_KEY = 'khataflow_store_v3';
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          accounts: [],
+          currentAccountId: null,
+          pin: null,
+          pinLocked: false,
+          firebase: { ...DEFAULT_FIREBASE_CONFIG }
+        };
+      }
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadStore();
+      if (!state.firebase || (!state.firebase.apiKey && DEFAULT_FIREBASE_CONFIG.apiKey)) {
+        state.firebase = { ...DEFAULT_FIREBASE_CONFIG };
+      }
+
+      let authMode = 'login';
+      let currentFilter = 'all';
+      let currentSort = 'recent';
+      let currentSearch = '';
+      let activeCustomerId = null;
+      let reportChart = null;
+      let confirmCallback = null;
+      let fbInitKey = '';
+
+      // ==================== UTILITIES ====================
+      const $ = (id) => document.getElementById(id);
+      const uid = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      const todayISO = () => new Date().toISOString().slice(0, 10);
+
+      function formatINR(num) {
+        const val = Math.abs(Number(num) || 0);
+        return '₹' + val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+      }
+
+      function openConfirm({ title, message, okText = 'Confirm', okClass = 'bg-rose-600 text-white', showInput = false, onOk }) {
+        $('confirm-title').textContent = title;
+        $('confirm-message').textContent = message;
+        const okBtn = $('confirm-ok-btn');
+        okBtn.textContent = okText;
+        okBtn.className = 'flex-1 py-2.5 rounded-xl font-semibold text-xs ' + okClass;
+        const inp = $('confirm-input');
+        inp.value = '';
+        inp.classList.toggle('hidden', !showInput);
+        confirmCallback = onOk;
+        $('modal-confirm').classList.remove('hidden');
+        if (showInput) inp.focus();
+      }
+
+      function currentAccount() {
+        return state.accounts.find((a) => a.id === state.currentAccountId) || null;
+      }
+
+      function getCustomerBalance(cust) {
+        return (cust.transactions || []).reduce((acc, tx) => {
+          return tx.type === 'gave' ? acc + Number(tx.amount) : acc - Number(tx.amount);
+        }, 0);
+      }
+
+      function getLastTxTime(cust) {
+        const txs = cust.transactions || [];
+        if (!txs.length) return cust.createdAt || 0;
+        return Math.max(...txs.map((t) => new Date(t.date).getTime() || t.createdAt || 0));
+      }
+
+      function getFirebase() {
+        const cfg = state.firebase || {};
+        if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId || typeof window.firebase === 'undefined') return null;
+        const key = `${cfg.apiKey}|${cfg.authDomain}|${cfg.projectId}`;
+        try {
+          if (fbInitKey !== key) {
+            if (firebase.apps && firebase.apps.length) {
+              // Reuse default app if same config, otherwise re-init named or update
+              const existing = firebase.apps[0];
+              if (existing.options.apiKey !== cfg.apiKey || existing.options.projectId !== cfg.projectId) {
+                existing.delete().then(() => firebase.initializeApp(cfg));
+              }
+            } else {
+              firebase.initializeApp(cfg);
+            }
+            fbInitKey = key;
+          }
+          return { auth: firebase.auth(), db: firebase.firestore() };
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function openWhatsAppReminder(cust, acc) {
+        const bal = getCustomerBalance(cust);
+        const upiLine = acc.upiId ? ` You can pay via UPI: ${acc.upiId}` : '';
+        const msg = bal > 0
+          ? `Namaste ${cust.name}, your pending balance with ${acc.businessName} is ${formatINR(bal)}.${upiLine} Thank you!`
+          : `Namaste ${cust.name}, your ledger statement with ${acc.businessName} is up to date (Balance: ${formatINR(bal)}).`;
+
+        const cleanPhone = (cust.phone || '').replace(/\D/g, '');
+        const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+        if (waPhone) {
+          window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+        } else {
+          try {
+            navigator.clipboard.writeText(msg);
+          } catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('Reminder copied to clipboard!');
+        }
+      }
+
+      // ==================== DEMO SEED ====================
+      function createDemoAccount() {
+        const existing = state.accounts.find((a) => a.identifier === 'demo@khataflow.app');
+        if (existing) {
+          state.currentAccountId = existing.id;
+          saveStore();
+          return;
+        }
+        const demo = {
+          id: uid(),
+          isDemo: true,
+          businessName: 'Sharma General Store',
+          ownerName: 'Rajesh Sharma',
+          identifier: 'demo@khataflow.app',
+          upiId: 'sharmastore@upi',
+          customers: [
+            {
+              id: uid(),
+              name: 'Amit Verma',
+              phone: '9876543210',
+              note: 'Rajpur Road',
+              createdAt: Date.now() - 86400000 * 4,
+              transactions: [
+                { id: uid(), type: 'gave', amount: 1450, date: todayISO(), bill: 'INV-101', note: 'Monthly grocery & oil', createdAt: Date.now() - 86400000 * 3 },
+                { id: uid(), type: 'got', amount: 500, date: todayISO(), bill: '', note: 'UPI part payment', createdAt: Date.now() - 86400000 * 1 }
+              ]
+            },
+            {
+              id: uid(),
+              name: 'Priya Traders',
+              phone: '9811223344',
+              note: 'Wholesale supplier',
+              createdAt: Date.now() - 86400000 * 5,
+              transactions: [
+                { id: uid(), type: 'got', amount: 3200, date: todayISO(), bill: 'SUP-44', note: 'Stock credit received', createdAt: Date.now() - 86400000 * 2 }
+              ]
+            },
+            {
+              id: uid(),
+              name: 'Suresh Negi',
+              phone: '9760011223',
+              note: 'Clement Town',
+              createdAt: Date.now() - 86400000 * 2,
+              transactions: [
+                { id: uid(), type: 'gave', amount: 600, date: todayISO(), bill: '', note: 'Dairy & snacks', createdAt: Date.now() - 3600000 * 5 },
+                { id: uid(), type: 'got', amount: 600, date: todayISO(), bill: '', note: 'Settled in cash', createdAt: Date.now() - 3600000 * 2 }
+              ]
+            }
+          ]
+        };
+        state.accounts.push(demo);
+        state.currentAccountId = demo.id;
+        saveStore();
+      }
+
+      // ==================== FIRESTORE CLOUD SYNC ====================
+      async function pullLedgerFromFirestore(user, fallbackBusiness = 'My Business', fallbackOwner = '') {
+        const fb = getFirebase();
+        if (!fb || !user) return null;
+        try {
+          const docRef = fb.db.collection('ledgers').doc(user.uid);
+          const snap = await docRef.get();
+          if (snap.exists) {
+            const data = snap.data() || {};
+            return {
+              id: user.uid,
+              businessName: data.businessName || user.displayName || fallbackBusiness,
+              ownerName: data.ownerName || fallbackOwner,
+              identifier: user.email,
+              upiId: data.upiId || '',
+              customers: Array.isArray(data.customers) ? data.customers : []
+            };
+          }
+          const fresh = {
+            id: user.uid,
+            businessName: user.displayName || fallbackBusiness,
+            ownerName: fallbackOwner,
+            identifier: user.email,
+            upiId: '',
+            customers: []
+          };
+          await docRef.set({
+            businessName: fresh.businessName,
+            ownerName: fresh.ownerName,
+            upiId: fresh.upiId,
+            customers: fresh.customers,
+            updatedAt: new Date().toISOString()
+          });
+          return fresh;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function syncWithCloud(manual = false) {
+        const acc = currentAccount();
+        if (!acc) return;
+        const fb = getFirebase();
+
+        if (!fb || acc.isDemo) {
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-400 inline-block';
+          $('sync-label').textContent = acc.isDemo ? 'Demo mode (local)' : 'Saved locally';
+          $('cloud-badge').textContent = fb ? 'Demo Local' : 'Not Connected';
+          $('cloud-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-50 text-zinc-700 border border-cyan-200';
+          if (manual && !fb) showToast('Add Firebase config in Account tab for cloud sync');
+          return;
+        }
+
+        const user = fb.auth.currentUser;
+        if (!user) {
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+          $('sync-label').textContent = 'Sign in to sync';
+          return;
+        }
+
+        $('sync-dot').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse inline-block';
+        $('sync-label').textContent = 'Syncing...';
+
+        try {
+          await fb.db.collection('ledgers').doc(user.uid).set({
+            businessName: acc.businessName,
+            ownerName: acc.ownerName || '',
+            upiId: acc.upiId || '',
+            customers: acc.customers || [],
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-400 inline-block';
+          $('sync-label').textContent = 'Synced to Firebase';
+          $('cloud-badge').textContent = 'Firebase Connected';
+          $('cloud-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          if (manual) showToast('Synced to Firebase!');
+        } catch (err) {
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
+          $('sync-label').textContent = 'Offline (saved locally)';
+          $('cloud-badge').textContent = 'Sync Error';
+          $('cloud-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+          if (manual) showToast('Could not reach Firebase — saved locally');
+        }
+      }
+
+      // ==================== RENDERING ====================
+      function renderApp() {
+        const fb = getFirebase();
+        $('auth-cloud-status').textContent = fb ? 'Firebase Ready' : 'Firebase Setup';
+
+        const acc = currentAccount();
+        if (!acc) {
+          $('auth-screen').classList.remove('hidden');
+          $('main-shell').classList.add('hidden');
+          $('pin-screen').classList.add('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        if (state.pin && state.pinLocked) {
+          $('pin-business-name').textContent = acc.businessName;
+          $('pin-screen').classList.remove('hidden');
+          $('auth-screen').classList.add('hidden');
+          $('main-shell').classList.add('hidden');
+          lucide.createIcons();
+          return;
+        }
+
+        $('auth-screen').classList.add('hidden');
+        $('pin-screen').classList.add('hidden');
+        $('main-shell').classList.remove('hidden');
+
+        $('header-business-name').textContent = acc.businessName;
+        $('header-avatar').textContent = (acc.businessName || 'B').charAt(0).toUpperCase();
+
+        renderHome();
+        renderSettings();
+        if (!$('view-reports').classList.contains('hidden')) renderReports();
+        if (activeCustomerId) renderCustomerDetail();
+
+        lucide.createIcons();
+      }
+
+      function renderHome() {
+        const acc = currentAccount();
+        if (!acc) return;
+
+        let totalGet = 0;
+        let totalGive = 0;
+        acc.customers.forEach((c) => {
+          const bal = getCustomerBalance(c);
+          if (bal > 0) totalGet += bal;
+          else if (bal < 0) totalGive += Math.abs(bal);
+        });
+
+        $('total-get').textContent = formatINR(totalGet);
+        $('total-give').textContent = formatINR(totalGive);
+        const net = totalGet - totalGive;
+        $('net-balance').textContent = (net >= 0 ? '+' : '-') + formatINR(net);
+
+        let list = acc.customers.filter((c) => {
+          const q = currentSearch.toLowerCase();
+          const matchesSearch = !q || c.name.toLowerCase().includes(q) || (c.phone || '').includes(q);
+          if (!matchesSearch) return false;
+          const bal = getCustomerBalance(c);
+          if (currentFilter === 'get') return bal > 0;
+          if (currentFilter === 'give') return bal < 0;
+          if (currentFilter === 'settled') return bal === 0;
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (currentSort === 'name') return a.name.localeCompare(b.name);
+          if (currentSort === 'high') return Math.abs(getCustomerBalance(b)) - Math.abs(getCustomerBalance(a));
+          return getLastTxTime(b) - getLastTxTime(a);
+        });
+
+        const container = $('customer-list');
+        if (!list.length) {
+          container.innerHTML = `
+            <div class="text-center py-12 px-4">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 text-zinc-500 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="users" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-zinc-700">No customers found</p>
+              <p class="text-xs text-zinc-400 mt-1">Tap "+ ADD CUSTOMER" to start tracking udhar.</p>
+            </div>`;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = list.map((c) => {
+          const bal = getCustomerBalance(c);
+          const color = bal > 0 ? 'text-emerald-600' : bal < 0 ? 'text-rose-600' : 'text-zinc-400';
+          const label = bal > 0 ? "You'll get" : bal < 0 ? "You'll give" : 'Settled';
+          const lastTx = (c.transactions || [])[c.transactions.length - 1];
+          const sub = lastTx ? `${lastTx.date}${lastTx.note ? ' • ' + escapeHtml(lastTx.note) : ''}` : (c.phone || 'No entries yet');
+          const remindHtml = bal > 0
+            ? `<span data-remind-id="${c.id}" class="remind-inline inline-flex items-center gap-0.5 text-[10px] font-bold text-cyan-800 hover:underline mt-0.5">REMIND &gt;</span>`
+            : '';
+          return `
+            <div data-cust-id="${c.id}" role="button" tabindex="0" class="customer-row w-full bg-white px-4 py-3 flex items-center justify-between text-left hover:bg-cyan-50/40 transition cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-cyan-100 text-zinc-950 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(c.name.charAt(0).toUpperCase())}</div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-zinc-900 truncate">${escapeHtml(c.name)}</p>
+                  <p class="text-xs text-zinc-400 truncate">${sub}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0 pl-2 flex flex-col items-end">
+                <p class="font-bold text-sm ${color}">${formatINR(bal)}</p>
+                <p class="text-[10px] font-medium text-zinc-400">${label}</p>
+                ${remindHtml}
+              </div>
+            </div>`;
+        }).join('');
+
+        container.querySelectorAll('.customer-row').forEach((row) => {
+          row.addEventListener('click', (e) => {
+            const remindEl = e.target.closest('.remind-inline');
+            if (remindEl) {
+              e.stopPropagation();
+              const cust = acc.customers.find((c) => c.id === remindEl.dataset.remindId);
+              if (cust) openWhatsAppReminder(cust, acc);
+              return;
+            }
+            activeCustomerId = row.dataset.custId;
+            $('view-customer-detail').classList.remove('hidden');
+            renderCustomerDetail();
+            lucide.createIcons();
+          });
+        });
+      }
+
+      function renderCustomerDetail() {
+        const acc = currentAccount();
+        const cust = acc && acc.customers.find((c) => c.id === activeCustomerId);
+        if (!cust) {
+          activeCustomerId = null;
+          $('view-customer-detail').classList.add('hidden');
+          return;
+        }
+
+        $('detail-avatar').textContent = cust.name.charAt(0).toUpperCase();
+        $('detail-name').textContent = cust.name;
+        $('detail-phone').textContent = cust.phone ? cust.phone : (cust.note || 'No phone added');
+
+        const bal = getCustomerBalance(cust);
+        const balAmt = $('detail-balance-amount');
+        const balLbl = $('detail-balance-label');
+        if (bal > 0) {
+          balLbl.textContent = 'You will get';
+          balAmt.textContent = formatINR(bal);
+          balAmt.className = 'text-2xl font-extrabold text-emerald-600';
+        } else if (bal < 0) {
+          balLbl.textContent = 'You will give';
+          balAmt.textContent = formatINR(bal);
+          balAmt.className = 'text-2xl font-extrabold text-rose-600';
+        } else {
+          balLbl.textContent = 'Account settled';
+          balAmt.textContent = '₹0';
+          balAmt.className = 'text-2xl font-extrabold text-zinc-400';
+        }
+
+        const txs = [...(cust.transactions || [])].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const list = $('transaction-list');
+        if (!txs.length) {
+          list.innerHTML = `<div class="text-center py-12 text-xs text-zinc-400">No entries yet. Use <strong>YOU GAVE</strong> or <strong>YOU GOT</strong> below.</div>`;
+          return;
+        }
+
+        list.innerHTML = txs.map((tx) => {
+          const isGave = tx.type === 'gave';
+          return `
+            <button data-tx-id="${tx.id}" type="button" class="tx-row w-full bg-white p-3.5 rounded-2xl border border-cyan-200/70 flex items-center justify-between text-left hover:border-zinc-950 transition">
+              <div class="min-w-0 pr-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${isGave ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${isGave ? 'You Gave' : 'You Got'}</span>
+                  <span class="text-xs text-zinc-400">${escapeHtml(tx.date)}</span>
+                </div>
+                ${tx.note ? `<p class="text-xs text-zinc-700 font-medium mt-1 truncate">${escapeHtml(tx.note)}</p>` : ''}
+                ${tx.bill ? `<p class="text-[11px] text-zinc-400 mt-0.5">Bill: ${escapeHtml(tx.bill)}</p>` : ''}
+              </div>
+              <p class="font-extrabold text-base shrink-0 ${isGave ? 'text-rose-600' : 'text-emerald-600'}">${formatINR(tx.amount)}</p>
+            </button>`;
+        }).join('');
+
+        list.querySelectorAll('.tx-row').forEach((row) => {
+          row.addEventListener('click', () => {
+            const tx = cust.transactions.find((t) => t.id === row.dataset.txId);
+            if (tx) openTxModal(tx.type, tx);
+          });
+        });
+      }
+
+      function renderReports() {
+        const acc = currentAccount();
+        if (!acc) return;
+
+        let totalGet = 0;
+        let totalGive = 0;
+        let txCount = 0;
+        const pending = [];
+
+        acc.customers.forEach((c) => {
+          txCount += (c.transactions || []).length;
+          const bal = getCustomerBalance(c);
+          if (bal > 0) {
+            totalGet += bal;
+            pending.push({ name: c.name, bal });
+          } else if (bal < 0) {
+            totalGive += Math.abs(bal);
+          }
+        });
+
+        $('report-customer-count').textContent = acc.customers.length;
+        $('report-tx-count').textContent = txCount;
+
+        pending.sort((a, b) => b.bal - a.bal);
+        $('report-top-list').innerHTML = pending.length
+          ? pending.slice(0, 5).map((p) => `
+              <div class="flex items-center justify-between py-1.5 border-b border-cyan-100 last:border-0">
+                <span class="font-medium text-zinc-700">${escapeHtml(p.name)}</span>
+                <span class="font-bold text-emerald-600">${formatINR(p.bal)}</span>
+              </div>`).join('')
+          : '<p class="text-xs text-zinc-400">No pending receivables.</p>';
+
+        const ctx = $('report-chart').getContext('2d');
+        if (reportChart) reportChart.destroy();
+        reportChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['You Will Get', 'You Will Give'],
+            datasets: [{
+              data: [totalGet || 0.01, totalGive || 0.01],
+              backgroundColor: ['#059669', '#e11d48'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { family: 'Inter', size: 12 } } }
+            },
+            cutout: '65%'
+          }
+        });
+      }
+
+      function renderSettings() {
+        const acc = currentAccount();
+        if (!acc) return;
+        $('settings-email-badge').textContent = acc.identifier || '';
+        $('set-business').value = acc.businessName || '';
+        $('set-owner').value = acc.ownerName || '';
+        $('set-upi').value = acc.upiId || '';
+        $('fb-api-key').value = (state.firebase && state.firebase.apiKey) || '';
+        $('fb-auth-domain').value = (state.firebase && state.firebase.authDomain) || '';
+        $('fb-project-id').value = (state.firebase && state.firebase.projectId) || '';
+        $('toggle-pin-btn').textContent = state.pin ? 'Remove PIN' : 'Set PIN';
+      }
+
+      function switchTab(tab) {
+        $('view-home').classList.toggle('hidden', tab !== 'home');
+        $('view-reports').classList.toggle('hidden', tab !== 'reports');
+        $('view-settings').classList.toggle('hidden', tab !== 'settings');
+        $('add-customer-fab').classList.toggle('hidden', tab !== 'home');
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === tab;
+          btn.className = 'nav-btn flex flex-col items-center gap-0.5 py-1 ' + (active ? 'text-zinc-950 font-bold' : 'text-zinc-400 font-semibold');
+        });
+        if (tab === 'reports') renderReports();
+      }
+
+      // ==================== MODALS & ACTIONS ====================
+      function openTxModal(type, existing = null) {
+        const isGave = type === 'gave';
+        $('tx-id').value = existing ? existing.id : '';
+        $('tx-type').value = type;
+        $('tx-amount').value = existing ? existing.amount : '';
+        $('tx-date').value = existing ? existing.date : todayISO();
+        $('tx-bill').value = existing ? (existing.bill || '') : '';
+        $('tx-note').value = existing ? (existing.note || '') : '';
+        $('modal-tx-title').textContent = existing ? 'Edit Entry' : (isGave ? 'You Gave ₹' : 'You Got ₹');
+        $('modal-tx-title').className = 'text-base font-bold ' + (isGave ? 'text-rose-600' : 'text-emerald-600');
+        $('tx-save-btn').className = 'flex-1 py-3 rounded-xl text-white font-bold text-sm ' + (isGave ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700');
+        $('tx-delete-btn').classList.toggle('hidden', !existing);
+        $('modal-tx').classList.remove('hidden');
+        $('tx-amount').focus();
+      }
+
+      function downloadCSV(filename, rows) {
+        const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      function upsertLocalAccount(acc) {
+        const idx = state.accounts.findIndex((a) => a.id === acc.id || a.identifier === acc.identifier);
+        if (idx >= 0) state.accounts[idx] = acc;
+        else state.accounts.push(acc);
+        state.currentAccountId = acc.id;
+        saveStore();
+      }
+
+      // ==================== FIREBASE AUTH & RESET LISTENERS ====================
+      $('tab-login').addEventListener('click', () => {
+        authMode = 'login';
+        $('tab-login').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-zinc-950 text-cyan-100 shadow-xs transition';
+        $('tab-signup').className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-zinc-600 transition';
+        $('signup-fields').classList.add('hidden');
+        $('auth-submit-btn').textContent = 'Sign In';
+        $('auth-error').classList.add('hidden');
+        $('auth-success').classList.add('hidden');
+      });
+
+      $('tab-signup').addEventListener('click', () => {
+        authMode = 'signup';
+        $('tab-signup').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-zinc-950 text-cyan-100 shadow-xs transition';
+        $('tab-login').className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-zinc-600 transition';
+        $('signup-fields').classList.remove('hidden');
+        $('auth-submit-btn').textContent = 'Create Cloud Account';
+        $('auth-error').classList.add('hidden');
+        $('auth-success').classList.add('hidden');
+      });
+
+      $('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = $('auth-identifier').value.trim().toLowerCase();
+        const password = $('auth-password').value;
+        const err = $('auth-error');
+        const ok = $('auth-success');
+        err.classList.add('hidden');
+        ok.classList.add('hidden');
+
+        if (password.length < 6) {
+          err.textContent = 'Password must be at least 6 characters.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        const fb = getFirebase();
+        if (!fb) {
+          err.textContent = 'Firebase is not connected yet. Tap "Firebase Setup" above or use the Demo Account.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        const btn = $('auth-submit-btn');
+        btn.disabled = true;
+        btn.textContent = authMode === 'signup' ? 'Creating account...' : 'Signing in...';
+
+        try {
+          if (authMode === 'signup') {
+            const businessName = $('auth-business').value.trim();
+            const ownerName = $('auth-owner').value.trim();
+            if (!businessName) throw new Error('Please enter your business or shop name.');
+
+            const cred = await fb.auth.createUserWithEmailAndPassword(email, password);
+            if (cred.user) {
+              await cred.user.updateProfile({ displayName: businessName });
+              try { await cred.user.sendEmailVerification(); } catch (vErr) {}
+              const cloudAcc = await pullLedgerFromFirestore(cred.user, businessName, ownerName);
+              if (cloudAcc) upsertLocalAccount(cloudAcc);
+              renderApp();
+              syncWithCloud();
+              showToast('Account created! Verification email sent to ' + email);
+            }
+          } else {
+            const cred = await fb.auth.signInWithEmailAndPassword(email, password);
+            const cloudAcc = await pullLedgerFromFirestore(cred.user);
+            if (cloudAcc) upsertLocalAccount(cloudAcc);
+            renderApp();
+            syncWithCloud();
+            showToast('Signed in!');
+          }
+        } catch (ex) {
+          err.textContent = ex.message || 'Authentication failed.';
+          err.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = authMode === 'signup' ? 'Create Cloud Account' : 'Sign In';
+        }
+      });
+
+      $('forgot-password-link').addEventListener('click', () => {
+        $('auth-form').classList.add('hidden');
+        $('auth-tabs').classList.add('hidden');
+        $('forgot-panel').classList.remove('hidden');
+        $('forgot-email').value = $('auth-identifier').value.trim();
+        $('forgot-msg').classList.add('hidden');
+      });
+
+      $('back-to-login-btn').addEventListener('click', () => {
+        $('forgot-panel').classList.add('hidden');
+        $('auth-form').classList.remove('hidden');
+        $('auth-tabs').classList.remove('hidden');
+      });
+
+      $('forgot-send-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = $('forgot-email').value.trim().toLowerCase();
+        const msgEl = $('forgot-msg');
+        msgEl.classList.add('hidden');
+
+        const fb = getFirebase();
+        if (!fb) {
+          msgEl.textContent = 'Firebase is not connected. Tap "Firebase Setup" at the top first.';
+          msgEl.className = 'text-xs font-medium px-3 py-2 rounded-lg text-rose-600 bg-rose-50';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+
+        $('forgot-send-btn').disabled = true;
+        $('forgot-send-btn').textContent = 'Sending link...';
+        try {
+          await fb.auth.sendPasswordResetEmail(email);
+          msgEl.textContent = 'Password reset link sent to ' + email + '! Check your Gmail inbox or Spam folder, click the link to set a new password, then Sign In.';
+          msgEl.className = 'text-xs font-medium px-3 py-2 rounded-lg text-emerald-700 bg-emerald-50';
+          msgEl.classList.remove('hidden');
+        } catch (ex) {
+          msgEl.textContent = ex.message || 'Could not send reset email.';
+          msgEl.className = 'text-xs font-medium px-3 py-2 rounded-lg text-rose-600 bg-rose-50';
+          msgEl.classList.remove('hidden');
+        } finally {
+          $('forgot-send-btn').disabled = false;
+          $('forgot-send-btn').textContent = 'Send Reset Link to Gmail';
+        }
+      });
+
+      $('open-cloud-setup-btn').addEventListener('click', () => {
+        $('modal-fb-api-key').value = (state.firebase && state.firebase.apiKey) || '';
+        $('modal-fb-auth-domain').value = (state.firebase && state.firebase.authDomain) || '';
+        $('modal-fb-project-id').value = (state.firebase && state.firebase.projectId) || '';
+        $('modal-cloud-setup').classList.remove('hidden');
+      });
+      $('close-cloud-setup-btn').addEventListener('click', () => $('modal-cloud-setup').classList.add('hidden'));
+      $('modal-cloud-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.firebase = {
+          apiKey: $('modal-fb-api-key').value.trim(),
+          authDomain: $('modal-fb-auth-domain').value.trim(),
+          projectId: $('modal-fb-project-id').value.trim()
+        };
+        saveStore();
+        $('modal-cloud-setup').classList.add('hidden');
+        renderApp();
+        showToast('Firebase connected!');
+      });
+
+      $('demo-login-btn').addEventListener('click', () => {
+        createDemoAccount();
+        renderApp();
+        showToast('Signed into Demo Account');
+      });
+
+      $('pin-unlock-btn').addEventListener('click', () => {
+        if ($('pin-unlock-input').value === state.pin) {
+          state.pinLocked = false;
+          $('pin-error').classList.add('hidden');
+          $('pin-unlock-input').value = '';
+          renderApp();
+        } else {
+          $('pin-error').classList.remove('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+      });
+
+      $('open-reports-shortcut').addEventListener('click', () => switchTab('reports'));
+      $('header-settings-btn').addEventListener('click', () => switchTab('settings'));
+      $('sync-now-btn').addEventListener('click', () => syncWithCloud(true));
+
+      $('search-customer').addEventListener('input', (e) => {
+        currentSearch = e.target.value;
+        renderHome();
+      });
+
+      $('sort-customer').addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderHome();
+      });
+
+      document.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          currentFilter = chip.dataset.filter;
+          document.querySelectorAll('.filter-chip').forEach((c) => {
+            const active = c.dataset.filter === currentFilter;
+            c.className = 'filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ' +
+              (active ? 'bg-zinc-950 text-cyan-100' : 'bg-cyan-50 text-zinc-700 border border-cyan-200');
+          });
+          renderHome();
+        });
+      });
+
+      $('add-customer-fab').addEventListener('click', () => {
+        $('cust-id').value = '';
+        $('cust-name').value = '';
+        $('cust-phone').value = '';
+        $('cust-note').value = '';
+        $('modal-customer-title').textContent = 'Add New Customer';
+        $('modal-customer').classList.remove('hidden');
+        $('cust-name').focus();
+      });
+
+      $('edit-customer-btn').addEventListener('click', () => {
+        const acc = currentAccount();
+        const cust = acc && acc.customers.find((c) => c.id === activeCustomerId);
+        if (!cust) return;
+        $('cust-id').value = cust.id;
+        $('cust-name').value = cust.name;
+        $('cust-phone').value = cust.phone || '';
+        $('cust-note').value = cust.note || '';
+        $('modal-customer-title').textContent = 'Edit Customer';
+        $('modal-customer').classList.remove('hidden');
+      });
+
+      $('close-customer-modal').addEventListener('click', () => $('modal-customer').classList.add('hidden'));
+
+      $('customer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const acc = currentAccount();
+        if (!acc) return;
+        const id = $('cust-id').value;
+        const name = $('cust-name').value.trim();
+        const phone = $('cust-phone').value.trim();
+        const note = $('cust-note').value.trim();
+        if (!name) return;
+
+        if (id) {
+          const cust = acc.customers.find((c) => c.id === id);
+          if (cust) { cust.name = name; cust.phone = phone; cust.note = note; }
+          showToast('Customer updated');
+        } else {
+          const newCust = { id: uid(), name, phone, note, createdAt: Date.now(), transactions: [] };
+          acc.customers.push(newCust);
+          showToast('Customer added');
+        }
+        saveStore();
+        $('modal-customer').classList.add('hidden');
+        renderApp();
+        syncWithCloud();
+      });
+
+      $('delete-customer-btn').addEventListener('click', () => {
+        openConfirm({
+          title: 'Delete Customer?',
+          message: 'This will permanently remove the customer and all their entries.',
+          okText: 'Delete',
+          onOk: () => {
+            const acc = currentAccount();
+            acc.customers = acc.customers.filter((c) => c.id !== activeCustomerId);
+            activeCustomerId = null;
+            $('view-customer-detail').classList.add('hidden');
+            saveStore();
+            renderApp();
+            syncWithCloud();
+            showToast('Customer deleted');
+          }
+        });
+      });
+
+      $('back-to-home-btn').addEventListener('click', () => {
+        activeCustomerId = null;
+        $('view-customer-detail').classList.add('hidden');
+        renderHome();
+      });
+
+      $('btn-you-gave').addEventListener('click', () => openTxModal('gave'));
+      $('btn-you-got').addEventListener('click', () => openTxModal('got'));
+      $('close-tx-modal').addEventListener('click', () => $('modal-tx').classList.add('hidden'));
+
+      $('tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const acc = currentAccount();
+        const cust = acc && acc.customers.find((c) => c.id === activeCustomerId);
+        if (!cust) return;
+        const id = $('tx-id').value;
+        const type = $('tx-type').value;
+        const amount = parseFloat($('tx-amount').value);
+        const date = $('tx-date').value || todayISO();
+        const bill = $('tx-bill').value.trim();
+        const note = $('tx-note').value.trim();
+        if (!amount || amount <= 0) return;
+
+        if (id) {
+          const tx = cust.transactions.find((t) => t.id === id);
+          if (tx) { tx.amount = amount; tx.date = date; tx.bill = bill; tx.note = note; }
+          showToast('Entry updated');
+        } else {
+          cust.transactions.push({ id: uid(), type, amount, date, bill, note, createdAt: Date.now() });
+          showToast(type === 'gave' ? 'Added You Gave entry' : 'Added You Got entry');
+        }
+        saveStore();
+        $('modal-tx').classList.add('hidden');
+        renderApp();
+        syncWithCloud();
+      });
+
+      $('tx-delete-btn').addEventListener('click', () => {
+        const id = $('tx-id').value;
+        const acc = currentAccount();
+        const cust = acc && acc.customers.find((c) => c.id === activeCustomerId);
+        if (!cust || !id) return;
+        cust.transactions = cust.transactions.filter((t) => t.id !== id);
+        saveStore();
+        $('modal-tx').classList.add('hidden');
+        renderApp();
+        syncWithCloud();
+        showToast('Entry deleted');
+      });
+
+      $('remind-whatsapp-btn').addEventListener('click', () => {
+        const acc = currentAccount();
+        const cust = acc && acc.customers.find((c) => c.id === activeCustomerId);
+        if (cust && acc) openWhatsAppReminder(cust, acc);
+      });
+
+      $('export-customer-csv-btn').addEventListener('click', () => {
+        const acc = currentAccount();
+        const cust = acc && acc.customers.find((c) => c.id === activeCustomerId);
+        if (!cust) return;
+        const rows = [['Date', 'Type', 'Amount (INR)', 'Bill No', 'Note']];
+        (cust.transactions || []).forEach((t) => rows.push([t.date, t.type === 'gave' ? 'You Gave' : 'You Got', t.amount, t.bill || '', t.note || '']));
+        downloadCSV(`${cust.name.replace(/\s+/g, '_')}_ledger.csv`, rows);
+        showToast('Customer CSV downloaded');
+      });
+
+      $('export-all-csv-btn').addEventListener('click', () => {
+        const acc = currentAccount();
+        if (!acc) return;
+        const rows = [['Customer', 'Phone', 'Date', 'Type', 'Amount (INR)', 'Bill No', 'Note']];
+        acc.customers.forEach((c) => {
+          (c.transactions || []).forEach((t) => rows.push([c.name, c.phone || '', t.date, t.type === 'gave' ? 'You Gave' : 'You Got', t.amount, t.bill || '', t.note || '']));
+        });
+        downloadCSV(`${acc.businessName.replace(/\s+/g, '_')}_all_ledger.csv`, rows);
+        showToast('Full report CSV downloaded');
+      });
+
+      $('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const acc = currentAccount();
+        if (!acc) return;
+        acc.businessName = $('set-business').value.trim() || acc.businessName;
+        acc.ownerName = $('set-owner').value.trim();
+        acc.upiId = $('set-upi').value.trim();
+        saveStore();
+        renderApp();
+        syncWithCloud();
+        showToast('Business profile saved');
+      });
+
+      $('cloud-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.firebase = {
+          apiKey: $('fb-api-key').value.trim(),
+          authDomain: $('fb-auth-domain').value.trim(),
+          projectId: $('fb-project-id').value.trim()
+        };
+        saveStore();
+        syncWithCloud(true);
+      });
+
+      $('cloud-clear-btn').addEventListener('click', () => {
+        state.firebase = { apiKey: '', authDomain: '', projectId: '' };
+        $('fb-api-key').value = '';
+        $('fb-auth-domain').value = '';
+        $('fb-project-id').value = '';
+        saveStore();
+        syncWithCloud();
+        showToast('Disconnected Firebase');
+      });
+
+      $('toggle-pin-btn').addEventListener('click', () => {
+        if (state.pin) {
+          state.pin = null;
+          state.pinLocked = false;
+          saveStore();
+          renderSettings();
+          showToast('PIN lock removed');
+        } else {
+          openConfirm({
+            title: 'Set 4-Digit App PIN',
+            message: 'Enter a 4-digit PIN to lock your ledger on startup.',
+            okText: 'Save PIN',
+            okClass: 'bg-zinc-950 text-cyan-100',
+            showInput: true,
+            onOk: () => {
+              const val = $('confirm-input').value.trim();
+              if (val.length < 4) { showToast('PIN must be at least 4 digits'); return; }
+              state.pin = val;
+              state.pinLocked = false;
+              saveStore();
+              renderSettings();
+              showToast('App PIN enabled');
+            }
+          });
+        }
+      });
+
+      $('backup-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `khataflow_backup_${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('Backup downloaded');
+      });
+
+      $('restore-json-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.accounts)) throw new Error('Invalid backup');
+            state = parsed;
+            saveStore();
+            renderApp();
+            showToast('Backup restored!');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      $('account-switcher-btn').addEventListener('click', () => {
+        $('accounts-list').innerHTML = state.accounts.map((a) => `
+          <button data-acc-id="${a.id}" type="button" class="switch-acc-row w-full p-3 rounded-xl border ${a.id === state.currentAccountId ? 'border-zinc-950 bg-cyan-50' : 'border-cyan-200'} flex items-center justify-between text-left">
+            <div>
+              <p class="font-bold text-sm text-zinc-900">${escapeHtml(a.businessName)}</p>
+              <p class="text-xs text-zinc-500">${escapeHtml(a.identifier)}</p>
+            </div>
+            ${a.id === state.currentAccountId ? '<span class="text-xs font-bold text-cyan-800">Active</span>' : ''}
+          </button>`).join('');
+        $('accounts-list').querySelectorAll('.switch-acc-row').forEach((row) => {
+          row.addEventListener('click', () => {
+            state.currentAccountId = row.dataset.accId;
+            activeCustomerId = null;
+            $('view-customer-detail').classList.add('hidden');
+            saveStore();
+            $('modal-accounts').classList.add('hidden');
+            renderApp();
+            syncWithCloud();
+          });
+        });
+        $('modal-accounts').classList.remove('hidden');
+      });
+
+      $('close-accounts-modal').addEventListener('click', () => $('modal-accounts').classList.add('hidden'));
+      $('add-new-account-btn').addEventListener('click', () => {
+        $('modal-accounts').classList.add('hidden');
+        state.currentAccountId = null;
+        saveStore();
+        renderApp();
+      });
+
+      $('logout-btn').addEventListener('click', async () => {
+        const fb = getFirebase();
+        if (fb) {
+          try { await fb.auth.signOut(); } catch (e) {}
+        }
+        state.currentAccountId = null;
+        activeCustomerId = null;
+        saveStore();
+        renderApp();
+        showToast('Signed out');
+      });
+
+      $('confirm-cancel-btn').addEventListener('click', () => $('modal-confirm').classList.add('hidden'));
+      $('confirm-ok-btn').addEventListener('click', () => {
+        $('modal-confirm').classList.add('hidden');
+        if (confirmCallback) confirmCallback();
+      });
+
+      // ==================== INIT ====================
+      if (state.pin && state.currentAccountId) state.pinLocked = true;
+      renderApp();
+    })();
+  </script>
+</body>
+</html>

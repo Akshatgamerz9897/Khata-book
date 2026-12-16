@@ -1,0 +1,8 @@
+{
+  "name": "KhataFlow Digital Ledger",
+  "short_name": "KhataFlow",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1d4ed8",
+  "theme_color": "#1d4ed8"
+}
