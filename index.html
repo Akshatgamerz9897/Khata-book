@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KhataFlow — Ad-Free Firebase Cloud Ledger</title>
+  <title>KhataFlow — Ad-Free Digital Ledger</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -16,117 +16,140 @@
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #ecfeff;
+      background-color: #f1f5f9;
       -webkit-tap-highlight-color: transparent;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
+      from { transform: translateY(16px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .animate-slide-up { animation: slideUp 0.2s ease-out; }
+    .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
 <body class="text-zinc-900 antialiased min-h-screen flex justify-center">
   <!-- App Shell -->
-  <div id="app" class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative overflow-hidden border-x border-cyan-100">
+  <div id="app" class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative overflow-hidden border-x border-zinc-200">
 
     <!-- ==================== AUTH SCREEN ==================== -->
-    <div id="auth-screen" class="hidden flex-1 flex flex-col justify-between p-6 bg-cyan-50 text-zinc-900 overflow-y-auto">
-      <div class="pt-4">
-        <div class="flex items-center justify-between">
-          <div class="w-11 h-11 rounded-2xl bg-zinc-950 flex items-center justify-center shadow-sm">
-            <i data-lucide="book-open-check" class="w-6 h-6 text-cyan-300"></i>
+    <div id="auth-screen" class="hidden flex-1 flex flex-col bg-zinc-50 text-zinc-900 overflow-y-auto">
+      <!-- Sleek Black Hero Header with Soft Light-Cyan Accent -->
+      <div class="bg-zinc-950 text-white px-6 pt-10 pb-14 rounded-b-[2rem] relative overflow-hidden shrink-0">
+        <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-cyan-300/10 blur-2xl pointer-events-none"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-200 text-zinc-950 flex items-center justify-center shadow-md">
+              <i data-lucide="book-open-check" class="w-6 h-6"></i>
+            </div>
+            <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-zinc-900 text-cyan-200 border border-zinc-800">
+              Zero Ads • Cloud Sync
+            </span>
           </div>
-          <button id="open-cloud-setup-btn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-white hover:bg-cyan-100 border border-cyan-200 text-zinc-800 flex items-center gap-1.5 transition">
-            <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600"></i>
-            <span id="auth-cloud-status">Firebase Setup</span>
-          </button>
+          <h1 class="text-3xl font-extrabold tracking-tight mt-5">KhataFlow</h1>
+          <p class="text-zinc-400 mt-1 text-sm leading-relaxed">Smart, ad-free Udhar Khata for your business. Auto-backed up every 10 minutes.</p>
         </div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-zinc-950 mt-4">KhataFlow</h1>
-        <p class="text-zinc-600 mt-1 text-sm">Ad-free digital Udhar Khata. Sign in with your real email and sync across Android &amp; Web.</p>
       </div>
 
-      <!-- Auth Card -->
-      <div class="bg-white text-zinc-900 rounded-3xl p-6 shadow-sm border border-cyan-200/80 my-5">
-        <div id="auth-tabs" class="flex rounded-xl bg-cyan-50 p-1 mb-5 border border-cyan-100">
-          <button id="tab-login" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-zinc-950 text-cyan-100 shadow-xs transition">Sign In</button>
-          <button id="tab-signup" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg text-zinc-600 transition">Create Account</button>
-        </div>
+      <!-- Floating Interactive Auth Card -->
+      <div class="px-5 -mt-8 flex-1 flex flex-col justify-between pb-6">
+        <div class="bg-white rounded-3xl p-6 shadow-lg shadow-zinc-950/5 border border-zinc-200/80 animate-slide-up">
+          <!-- Pill Switcher -->
+          <div id="auth-tabs" class="grid grid-cols-2 rounded-2xl bg-zinc-100 p-1 mb-5">
+            <button id="tab-login" type="button" class="py-2.5 text-sm font-semibold rounded-xl bg-zinc-950 text-cyan-200 shadow-xs transition-all active:scale-95">Sign In</button>
+            <button id="tab-signup" type="button" class="py-2.5 text-sm font-semibold rounded-xl text-zinc-500 hover:text-zinc-900 transition-all active:scale-95">Create Account</button>
+          </div>
 
-        <form id="auth-form" class="space-y-3.5">
-          <div id="signup-fields" class="hidden space-y-3.5">
+          <form id="auth-form" class="space-y-4">
+            <div id="signup-fields" class="hidden space-y-3.5 animate-slide-up">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Business / Shop Name *</label>
+                <div class="relative">
+                  <i data-lucide="store" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="auth-business" type="text" placeholder="e.g. Sharma General Store" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Owner Name</label>
+                <div class="relative">
+                  <i data-lucide="user" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="auth-owner" type="text" placeholder="e.g. Rajesh Sharma" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
+                </div>
+              </div>
+            </div>
+
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Business / Shop Name *</label>
-              <input id="auth-business" type="text" placeholder="e.g. Sharma General Store" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
+              <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Email Address *</label>
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="auth-identifier" type="email" required placeholder="yourname@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
+              </div>
             </div>
+
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Owner Name</label>
-              <input id="auth-owner" type="text" placeholder="e.g. Rajesh Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Password *</label>
+                <button id="forgot-password-link" type="button" class="text-xs font-semibold text-cyan-800 hover:text-zinc-950 transition">Forgot Password?</button>
+              </div>
+              <div class="relative">
+                <i data-lucide="lock" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="auth-password" type="password" required placeholder="Minimum 6 characters" class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
+                <button id="toggle-password-btn" type="button" aria-label="Show or hide password" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-800 transition">
+                  <i id="toggle-password-icon" data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Real Email (Gmail / Email) *</label>
-            <input id="auth-identifier" type="email" required placeholder="e.g. yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
-          </div>
+            <p id="auth-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl"></p>
+            <p id="auth-success" class="hidden text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl"></p>
 
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider">Password *</label>
-              <button id="forgot-password-link" type="button" class="text-xs font-semibold text-cyan-800 hover:underline">Forgot Password?</button>
-            </div>
-            <input id="auth-password" type="password" required placeholder="Minimum 6 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 bg-cyan-50/30 focus:border-zinc-950 focus:bg-white outline-none text-sm" />
-          </div>
-
-          <p id="auth-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 px-3 py-2 rounded-lg"></p>
-          <p id="auth-success" class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg"></p>
-
-          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-sm transition">Sign In</button>
-        </form>
-
-        <!-- Forgot Password Flow (Firebase Email Reset Link) -->
-        <div id="forgot-panel" class="hidden space-y-3.5">
-          <div class="flex items-center gap-2 mb-1">
-            <button id="back-to-login-btn" type="button" class="p-1 rounded-lg hover:bg-cyan-50 text-zinc-700">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            </button>
-            <h2 class="text-base font-bold text-zinc-950">Reset Password via Gmail</h2>
-          </div>
-          <p class="text-xs text-zinc-500">Enter your registered Gmail. Firebase will send a secure password-reset link directly to your inbox.</p>
-
-          <form id="forgot-send-form" class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1">Registered Email</label>
-              <input id="forgot-email" type="email" required placeholder="yourname@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 focus:border-zinc-950 outline-none text-sm" />
-            </div>
-            <button id="forgot-send-btn" type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-sm transition">Send Reset Link to Gmail</button>
+            <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-sm shadow-md shadow-zinc-950/15 active:scale-[0.98] transition-all">Sign In</button>
           </form>
 
-          <p id="forgot-msg" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></p>
+          <!-- Forgot Password Flow -->
+          <div id="forgot-panel" class="hidden space-y-3.5 animate-slide-up">
+            <div class="flex items-center gap-2 mb-1">
+              <button id="back-to-login-btn" type="button" class="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <h2 class="text-base font-bold text-zinc-950">Reset Password</h2>
+            </div>
+            <p class="text-xs text-zinc-500">Enter your registered Gmail. We'll send a password-reset link straight to your inbox.</p>
+
+            <form id="forgot-send-form" class="space-y-3">
+              <div class="relative">
+                <i data-lucide="mail" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="forgot-email" type="email" required placeholder="yourname@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 outline-none text-sm" />
+              </div>
+              <button id="forgot-send-btn" type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-sm active:scale-[0.98] transition">Send Reset Link</button>
+            </form>
+
+            <p id="forgot-msg" class="hidden text-xs font-medium px-3 py-2.5 rounded-xl"></p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-zinc-100 flex items-center justify-center">
+            <button id="demo-login-btn" type="button" class="text-xs font-semibold px-4 py-2 rounded-full bg-cyan-50 hover:bg-cyan-100 text-zinc-900 border border-cyan-200 transition active:scale-95">
+              Try Instant Demo Account →
+            </button>
+          </div>
         </div>
 
-        <div class="mt-4 pt-4 border-t border-cyan-100 text-center">
-          <button id="demo-login-btn" type="button" class="text-xs font-semibold text-cyan-800 hover:text-zinc-950">Try Instant Demo Account →</button>
-        </div>
+        <p class="text-center text-[11px] text-zinc-400 mt-5">Encrypted Cloud Ledger • Auto-Backup Every 10 Mins</p>
       </div>
-
-      <p class="text-center text-xs text-zinc-500 pb-2">Zero Ads • Firebase Spark Free • Cloud Synced</p>
     </div>
 
     <!-- ==================== PIN LOCK SCREEN ==================== -->
     <div id="pin-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 bg-zinc-950 text-white">
-      <div class="w-14 h-14 rounded-2xl bg-cyan-950 border border-cyan-800 flex items-center justify-center mb-4">
+      <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4">
         <i data-lucide="lock" class="w-7 h-7 text-cyan-300"></i>
       </div>
       <h2 class="text-xl font-bold">Enter App PIN</h2>
       <p id="pin-business-name" class="text-zinc-400 text-xs mt-1 mb-6">Locked for security</p>
       <div class="flex gap-3 mb-6">
-        <input id="pin-unlock-input" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-2xl font-bold py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-cyan-400 outline-none" />
+        <input id="pin-unlock-input" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-2xl font-bold py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-cyan-300 outline-none" />
       </div>
       <p id="pin-error" class="hidden text-xs text-rose-400 mb-3">Incorrect PIN. Try again.</p>
-      <button id="pin-unlock-btn" type="button" class="px-8 py-2.5 rounded-xl bg-cyan-300 hover:bg-cyan-200 text-zinc-950 font-bold text-sm transition">Unlock</button>
+      <button id="pin-unlock-btn" type="button" class="px-8 py-2.5 rounded-xl bg-cyan-200 hover:bg-cyan-100 text-zinc-950 font-bold text-sm active:scale-95 transition">Unlock</button>
     </div>
 
     <!-- ==================== MAIN APP SHELL ==================== -->
@@ -143,17 +166,17 @@
                 <i data-lucide="chevron-down" class="w-4 h-4 text-cyan-300 shrink-0"></i>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span>
-                <span id="sync-label">Saved locally</span>
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-cyan-300 inline-block"></span>
+                <span id="sync-label">Auto-backup: 10m</span>
               </div>
             </div>
           </button>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="sync-now-btn" type="button" title="Sync Now" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 transition">
+            <button id="sync-now-btn" type="button" title="Backup Now" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 active:scale-95 transition">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             </button>
-            <button id="header-settings-btn" type="button" title="Account & Settings" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 transition">
+            <button id="header-settings-btn" type="button" title="Account & Settings" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 active:scale-95 transition">
               <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
           </div>
@@ -162,9 +185,9 @@
 
       <!-- VIEW: HOME (KHATABOOK-STYLE LEDGER) -->
       <main id="view-home" class="flex-1 flex flex-col overflow-hidden bg-white">
-        <div class="bg-cyan-50 px-3.5 pt-3 pb-3 border-b border-cyan-100 shrink-0">
-          <div class="bg-white rounded-2xl border border-cyan-200/80 shadow-xs overflow-hidden">
-            <div class="grid grid-cols-2 divide-x divide-cyan-100 py-3 px-2 text-center">
+        <div class="bg-cyan-50/80 px-3.5 pt-3 pb-3 border-b border-zinc-200/80 shrink-0">
+          <div class="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
+            <div class="grid grid-cols-2 divide-x divide-zinc-100 py-3 px-2 text-center">
               <div>
                 <p class="text-[11px] font-medium text-zinc-500">You will give</p>
                 <p id="total-give" class="text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
@@ -174,22 +197,22 @@
                 <p id="total-get" class="text-lg font-extrabold text-emerald-600 mt-0.5">₹0</p>
               </div>
             </div>
-            <div class="bg-cyan-50/70 border-t border-cyan-100 px-3.5 py-2 flex items-center justify-between text-xs">
+            <div class="bg-zinc-50 border-t border-zinc-100 px-3.5 py-2 flex items-center justify-between text-xs">
               <span class="text-zinc-600">Net: <strong id="net-balance" class="text-zinc-950">₹0</strong></span>
-              <button id="open-reports-shortcut" type="button" class="flex items-center gap-1 font-bold text-cyan-800 hover:text-zinc-950 uppercase tracking-wide text-[11px]">
+              <button id="open-reports-shortcut" type="button" class="flex items-center gap-1 font-bold text-zinc-900 hover:text-cyan-800 uppercase tracking-wide text-[11px]">
                 View Report <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
         </div>
 
-        <div class="px-3.5 pt-2.5 pb-2 space-y-2 border-b border-cyan-100 bg-white shrink-0">
+        <div class="px-3.5 pt-2.5 pb-2 space-y-2 border-b border-zinc-100 bg-white shrink-0">
           <div class="flex items-center gap-2">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="search-customer" type="text" placeholder="Search Customer" class="w-full pl-9 pr-3 py-2 bg-cyan-50/50 rounded-xl border border-cyan-200/80 text-sm focus:border-zinc-950 focus:bg-white outline-none" />
+              <input id="search-customer" type="text" placeholder="Search Customer" class="w-full pl-9 pr-3 py-2 bg-zinc-50 rounded-xl border border-zinc-200 text-sm focus:border-zinc-950 focus:bg-white outline-none transition" />
             </div>
-            <select id="sort-customer" class="text-xs font-semibold bg-cyan-50/50 border border-cyan-200/80 rounded-xl px-2.5 py-2 text-zinc-700 outline-none shrink-0">
+            <select id="sort-customer" class="text-xs font-semibold bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 outline-none shrink-0">
               <option value="recent">Recent</option>
               <option value="high">Highest ₹</option>
               <option value="name">Name A-Z</option>
@@ -197,23 +220,23 @@
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button data-filter="all" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 text-cyan-100 whitespace-nowrap">All</button>
-            <button data-filter="get" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-zinc-700 border border-cyan-200 whitespace-nowrap">You'll Get</button>
-            <button data-filter="give" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-zinc-700 border border-cyan-200 whitespace-nowrap">You'll Give</button>
-            <button data-filter="settled" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-cyan-50 text-zinc-700 border border-cyan-200 whitespace-nowrap">Settled</button>
+            <button data-filter="all" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 text-cyan-200 whitespace-nowrap transition">All</button>
+            <button data-filter="get" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 whitespace-nowrap transition">You'll Get</button>
+            <button data-filter="give" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 whitespace-nowrap transition">You'll Give</button>
+            <button data-filter="settled" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 whitespace-nowrap transition">Settled</button>
           </div>
         </div>
 
-        <div id="customer-list" class="flex-1 overflow-y-auto divide-y divide-cyan-100/80 pb-24"></div>
+        <div id="customer-list" class="flex-1 overflow-y-auto divide-y divide-zinc-100 pb-24"></div>
 
-        <button id="add-customer-fab" type="button" class="absolute bottom-20 right-4 flex items-center gap-2 bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-xs uppercase tracking-wide px-4 py-3 rounded-full shadow-lg border border-cyan-300/30 transition active:scale-95">
+        <button id="add-customer-fab" type="button" class="absolute bottom-20 right-4 flex items-center gap-2 bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-xs uppercase tracking-wide px-4 py-3 rounded-full shadow-lg transition active:scale-95">
           <i data-lucide="user-plus" class="w-4 h-4 text-cyan-300"></i>
           <span>Add Customer</span>
         </button>
       </main>
 
       <!-- VIEW: CUSTOMER DETAIL LEDGER -->
-      <section id="view-customer-detail" class="hidden flex-1 flex flex-col overflow-hidden bg-cyan-50/40 absolute inset-0 z-20">
+      <section id="view-customer-detail" class="hidden flex-1 flex flex-col overflow-hidden bg-zinc-50 absolute inset-0 z-20">
         <div class="bg-zinc-950 text-white px-4 py-3 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-3 min-w-0">
             <button id="back-to-home-btn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-800">
@@ -235,13 +258,13 @@
           </div>
         </div>
 
-        <div class="bg-white px-4 py-3 border-b border-cyan-100 flex items-center justify-between shrink-0">
+        <div class="bg-white px-4 py-3 border-b border-zinc-200 flex items-center justify-between shrink-0">
           <div>
             <p id="detail-balance-label" class="text-xs font-semibold text-zinc-500 uppercase">You will get</p>
             <p id="detail-balance-amount" class="text-2xl font-extrabold text-emerald-600">₹0</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="remind-whatsapp-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 text-cyan-900 border border-cyan-200 hover:bg-cyan-100 text-xs font-semibold transition">
+            <button id="remind-whatsapp-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 text-zinc-900 border border-cyan-200 hover:bg-cyan-100 text-xs font-semibold transition">
               <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i> Remind
             </button>
             <button id="export-customer-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 text-zinc-800 hover:bg-zinc-200 text-xs font-semibold transition">
@@ -252,7 +275,7 @@
 
         <div id="transaction-list" class="flex-1 overflow-y-auto px-4 py-3 space-y-2.5"></div>
 
-        <div class="bg-white border-t border-cyan-100 p-3 grid grid-cols-2 gap-3 shrink-0">
+        <div class="bg-white border-t border-zinc-200 p-3 grid grid-cols-2 gap-3 shrink-0">
           <button id="btn-you-gave" type="button" class="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
             <i data-lucide="arrow-up-right" class="w-4 h-4"></i> YOU GAVE ₹
           </button>
@@ -263,7 +286,7 @@
       </section>
 
       <!-- VIEW: REPORTS -->
-      <main id="view-reports" class="hidden flex-1 overflow-y-auto bg-cyan-50/40 p-4 pb-24 space-y-4">
+      <main id="view-reports" class="hidden flex-1 overflow-y-auto bg-zinc-50 p-4 pb-24 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-zinc-900">Business Report</h2>
           <button id="export-all-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-950 text-cyan-200 text-xs font-semibold hover:bg-zinc-800">
@@ -272,112 +295,90 @@
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div class="bg-white p-3.5 rounded-2xl border border-cyan-200/80 shadow-xs">
+          <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 shadow-xs">
             <p class="text-xs text-zinc-500 font-medium">Total Customers</p>
             <p id="report-customer-count" class="text-2xl font-extrabold text-zinc-900 mt-1">0</p>
           </div>
-          <div class="bg-white p-3.5 rounded-2xl border border-cyan-200/80 shadow-xs">
+          <div class="bg-white p-3.5 rounded-2xl border border-zinc-200 shadow-xs">
             <p class="text-xs text-zinc-500 font-medium">Total Entries</p>
             <p id="report-tx-count" class="text-2xl font-extrabold text-zinc-900 mt-1">0</p>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs">
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-xs">
           <h3 class="text-sm font-bold text-zinc-900 mb-3">Receivable vs Payable</h3>
           <div class="relative h-56">
             <canvas id="report-chart"></canvas>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs">
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-xs">
           <h3 class="text-sm font-bold text-zinc-900 mb-2">Top Pending Receivables</h3>
           <div id="report-top-list" class="space-y-2 text-sm"></div>
         </div>
       </main>
 
-      <!-- VIEW: SETTINGS & FIREBASE CLOUD -->
-      <main id="view-settings" class="hidden flex-1 overflow-y-auto bg-cyan-50/40 p-4 pb-24 space-y-4">
-        <h2 class="text-lg font-bold text-zinc-900">Account &amp; Cloud Sync</h2>
+      <!-- VIEW: ACCOUNT & SETTINGS (Clean, No Firebase Setup Card) -->
+      <main id="view-settings" class="hidden flex-1 overflow-y-auto bg-zinc-50 p-4 pb-24 space-y-4">
+        <h2 class="text-lg font-bold text-zinc-900">Account &amp; Backup</h2>
 
-        <form id="profile-form" class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs space-y-3">
+        <form id="profile-form" class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="store" class="w-4 h-4 text-cyan-700"></i> Business Profile
+              <i data-lucide="store" class="w-4 h-4 text-zinc-800"></i> Business Profile
             </h3>
-            <span id="settings-email-badge" class="text-[11px] font-medium text-zinc-500 truncate max-w-[160px]"></span>
+            <span id="settings-email-badge" class="text-[11px] font-medium text-zinc-500 truncate max-w-[170px]"></span>
           </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-500 mb-1">Business Name</label>
-            <input id="set-business" type="text" required class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            <input id="set-business" type="text" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-zinc-500 mb-1">Owner Name</label>
-              <input id="set-owner" type="text" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+              <input id="set-owner" type="text" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-zinc-500 mb-1">UPI ID (for reminders)</label>
-              <input id="set-upi" type="text" placeholder="shop@upi" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+              <input id="set-upi" type="text" placeholder="shop@upi" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
             </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-xs transition">Save Profile</button>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-semibold text-xs active:scale-[0.98] transition">Save Profile</button>
         </form>
 
-        <form id="cloud-form" class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs space-y-3">
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i> Firebase Spark Cloud
+              <i data-lucide="shield-check" class="w-4 h-4 text-zinc-800"></i> Security &amp; Auto-Backup
             </h3>
-            <span id="cloud-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-50 text-zinc-700 border border-cyan-200">Not Connected</span>
+            <span id="backup-status-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-50 text-zinc-800 border border-cyan-200">Every 10m</span>
           </div>
-          <p class="text-xs text-zinc-500">Connect your Firebase Web App config so anyone can sign up with Gmail, reset passwords via email, and sync Firestore ledgers.</p>
-          <div>
-            <label class="block text-xs font-semibold text-zinc-500 mb-1">Firebase API Key</label>
-            <input id="fb-api-key" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-zinc-500 mb-1">Auth Domain</label>
-              <input id="fb-auth-domain" type="text" placeholder="app.firebaseapp.com" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-zinc-500 mb-1">Project ID</label>
-              <input id="fb-project-id" type="text" placeholder="my-khata-app" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-xs transition">Save &amp; Sync</button>
-            <button id="cloud-clear-btn" type="button" class="px-3 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-zinc-800 font-semibold text-xs border border-cyan-200">Disconnect</button>
-          </div>
-        </form>
+          <p id="last-backup-text" class="text-xs text-zinc-500">Your ledger backs up automatically to the cloud every 10 minutes.</p>
 
-        <div class="bg-white p-4 rounded-2xl border border-cyan-200/80 shadow-xs space-y-3">
-          <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
-            <i data-lucide="shield-check" class="w-4 h-4 text-cyan-700"></i> Security &amp; Backup
-          </h3>
-          <div class="flex items-center justify-between py-1">
+          <div class="flex items-center justify-between py-2 border-t border-zinc-100">
             <div>
               <p class="text-xs font-semibold text-zinc-800">4-Digit App PIN Lock</p>
               <p class="text-[11px] text-zinc-500">Require PIN when opening the app</p>
             </div>
-            <button id="toggle-pin-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-50 border border-cyan-200 text-zinc-800 text-xs font-semibold">Set PIN</button>
+            <button id="toggle-pin-btn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold transition">Set PIN</button>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-cyan-100">
-            <button id="backup-json-btn" type="button" class="py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-zinc-800 text-xs font-semibold">Download Backup</button>
-            <label class="py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-zinc-800 text-xs font-semibold text-center cursor-pointer">
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-100">
+            <button id="backup-json-btn" type="button" class="py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold transition">Download Backup</button>
+            <label class="py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold text-center cursor-pointer transition">
               Restore Backup
               <input id="restore-json-input" type="file" accept=".json" class="hidden" />
             </label>
           </div>
         </div>
 
-        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition">
+        <button id="logout-btn" type="button" class="w-full py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm active:scale-[0.98] transition">
           Sign Out of Account
         </button>
       </main>
 
       <!-- BOTTOM NAVIGATION BAR -->
-      <nav id="bottom-nav" class="bg-white border-t border-cyan-100 grid grid-cols-3 py-2 px-2 shrink-0 z-10">
+      <nav id="bottom-nav" class="bg-white border-t border-zinc-200 grid grid-cols-3 py-2 px-2 shrink-0 z-10">
         <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-zinc-950">
           <i data-lucide="users" class="w-5 h-5"></i>
           <span class="text-[11px] font-bold">Parties</span>
@@ -394,29 +395,11 @@
     </div>
 
     <!-- ==================== MODALS ==================== -->
-    <div id="modal-cloud-setup" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl space-y-3 border border-cyan-100">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-zinc-950">Connect Firebase Spark</h3>
-          <button id="close-cloud-setup-btn" type="button" class="p-1 rounded-lg hover:bg-cyan-50">
-            <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
-          </button>
-        </div>
-        <p class="text-xs text-zinc-500">Paste your Firebase Web App details from Firebase Console → Project Settings.</p>
-        <form id="modal-cloud-form" class="space-y-2.5">
-          <input id="modal-fb-api-key" type="password" required placeholder="apiKey (e.g. AIzaSy...)" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
-          <input id="modal-fb-auth-domain" type="text" required placeholder="authDomain (e.g. my-app.firebaseapp.com)" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
-          <input id="modal-fb-project-id" type="text" required placeholder="projectId (e.g. my-app)" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-semibold text-xs">Save Firebase Config</button>
-        </form>
-      </div>
-    </div>
-
     <div id="modal-customer" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
         <div class="flex items-center justify-between mb-4">
           <h3 id="modal-customer-title" class="text-base font-bold text-zinc-950">Add New Customer</h3>
-          <button id="close-customer-modal" type="button" class="p-1.5 rounded-lg hover:bg-cyan-50">
+          <button id="close-customer-modal" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100">
             <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
           </button>
         </div>
@@ -424,17 +407,17 @@
           <input id="cust-id" type="hidden" />
           <div>
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Customer Name *</label>
-            <input id="cust-name" type="text" required placeholder="e.g. Amit Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            <input id="cust-name" type="text" required placeholder="e.g. Amit Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Mobile Number</label>
-            <input id="cust-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            <input id="cust-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Address / Note (Optional)</label>
-            <input id="cust-note" type="text" placeholder="e.g. Main Market, Dehradun" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            <input id="cust-note" type="text" placeholder="e.g. Main Market, Dehradun" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-100 font-bold text-sm">Save Customer</button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-sm">Save Customer</button>
         </form>
       </div>
     </div>
@@ -443,7 +426,7 @@
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
         <div class="flex items-center justify-between mb-4">
           <h3 id="modal-tx-title" class="text-base font-bold">Add Entry</h3>
-          <button id="close-tx-modal" type="button" class="p-1.5 rounded-lg hover:bg-cyan-50">
+          <button id="close-tx-modal" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100">
             <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
           </button>
         </div>
@@ -452,21 +435,21 @@
           <input id="tx-type" type="hidden" />
           <div>
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Amount (₹) *</label>
-            <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl border border-cyan-200 text-2xl font-extrabold outline-none focus:border-zinc-950" />
+            <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl border border-zinc-200 text-2xl font-extrabold outline-none focus:border-zinc-950" />
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-zinc-600 mb-1">Date</label>
-              <input id="tx-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+              <input id="tx-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs outline-none focus:border-zinc-950" />
             </div>
             <div>
               <label class="block text-xs font-semibold text-zinc-600 mb-1">Bill / Ref No.</label>
-              <input id="tx-bill" type="text" placeholder="Optional" class="w-full px-3 py-2 rounded-xl border border-cyan-200 text-xs outline-none focus:border-zinc-950" />
+              <input id="tx-bill" type="text" placeholder="Optional" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-xs outline-none focus:border-zinc-950" />
             </div>
           </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Details / Item Note</label>
-            <input id="tx-note" type="text" placeholder="e.g. Ration items, cash received" class="w-full px-3.5 py-2.5 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+            <input id="tx-note" type="text" placeholder="e.g. Ration items, cash received" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
           <div class="flex gap-2">
             <button id="tx-save-btn" type="submit" class="flex-1 py-3 rounded-xl text-white font-bold text-sm">Save Entry</button>
@@ -480,7 +463,7 @@
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-zinc-950">Switch Business Account</h3>
-          <button id="close-accounts-modal" type="button" class="p-1.5 rounded-lg hover:bg-cyan-50">
+          <button id="close-accounts-modal" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100">
             <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
           </button>
         </div>
@@ -490,10 +473,10 @@
     </div>
 
     <div id="modal-confirm" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-xl border border-cyan-100">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-xl border border-zinc-200">
         <h3 id="confirm-title" class="text-base font-bold text-zinc-950">Confirm</h3>
         <p id="confirm-message" class="text-xs text-zinc-600 mt-1.5 mb-4"></p>
-        <input id="confirm-input" type="password" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" class="hidden w-full px-3 py-2 mb-4 rounded-xl border border-cyan-200 text-sm outline-none focus:border-zinc-950" />
+        <input id="confirm-input" type="password" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" class="hidden w-full px-3 py-2 mb-4 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
         <div class="flex gap-2">
           <button id="confirm-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-zinc-100 text-zinc-700 font-semibold text-xs">Cancel</button>
           <button id="confirm-ok-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs">Confirm</button>
@@ -502,16 +485,14 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-zinc-950 text-cyan-100 border border-cyan-400/30 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-zinc-950 text-cyan-200 border border-zinc-800 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
   </div>
 
   <script>
     (function () {
       'use strict';
 
-      // ==================== DEFAULT FIREBASE CONFIG ====================
-      // Paste your Firebase Web App config here before building your Android APK
-      // so every user who installs your app connects automatically!
+      // ==================== BAKED-IN FIREBASE CONFIG ====================
       const DEFAULT_FIREBASE_CONFIG = {
         apiKey: 'AIzaSyBZfmTo6UGLVxm4VldyW9SuCgdtaUcaf0E',
         authDomain: 'khatabook-bae61.firebaseapp.com',
@@ -530,7 +511,7 @@
           currentAccountId: null,
           pin: null,
           pinLocked: false,
-          firebase: { ...DEFAULT_FIREBASE_CONFIG }
+          lastBackupAt: null
         };
       }
       function saveStore() {
@@ -540,10 +521,6 @@
       }
 
       let state = loadStore();
-      if (!state.firebase || (!state.firebase.apiKey && DEFAULT_FIREBASE_CONFIG.apiKey)) {
-        state.firebase = { ...DEFAULT_FIREBASE_CONFIG };
-      }
-
       let authMode = 'login';
       let currentFilter = 'all';
       let currentSort = 'recent';
@@ -551,7 +528,7 @@
       let activeCustomerId = null;
       let reportChart = null;
       let confirmCallback = null;
-      let fbInitKey = '';
+      let fbInitialized = false;
 
       // ==================== UTILITIES ====================
       const $ = (id) => document.getElementById(id);
@@ -606,21 +583,13 @@
       }
 
       function getFirebase() {
-        const cfg = state.firebase || {};
-        if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId || typeof window.firebase === 'undefined') return null;
-        const key = `${cfg.apiKey}|${cfg.authDomain}|${cfg.projectId}`;
+        if (typeof window.firebase === 'undefined') return null;
         try {
-          if (fbInitKey !== key) {
-            if (firebase.apps && firebase.apps.length) {
-              // Reuse default app if same config, otherwise re-init named or update
-              const existing = firebase.apps[0];
-              if (existing.options.apiKey !== cfg.apiKey || existing.options.projectId !== cfg.projectId) {
-                existing.delete().then(() => firebase.initializeApp(cfg));
-              }
-            } else {
-              firebase.initializeApp(cfg);
+          if (!fbInitialized) {
+            if (!firebase.apps || !firebase.apps.length) {
+              firebase.initializeApp(DEFAULT_FIREBASE_CONFIG);
             }
-            fbInitKey = key;
+            fbInitialized = true;
           }
           return { auth: firebase.auth(), db: firebase.firestore() };
         } catch (e) {
@@ -709,7 +678,7 @@
         saveStore();
       }
 
-      // ==================== FIRESTORE CLOUD SYNC ====================
+      // ==================== FIRESTORE CLOUD SYNC (AUTO-BACKUP EVERY 10 MINS) ====================
       async function pullLedgerFromFirestore(user, fallbackBusiness = 'My Business', fallbackOwner = '') {
         const fb = getFirebase();
         if (!fb || !user) return null;
@@ -754,23 +723,20 @@
         const fb = getFirebase();
 
         if (!fb || acc.isDemo) {
-          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-400 inline-block';
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-300 inline-block';
           $('sync-label').textContent = acc.isDemo ? 'Demo mode (local)' : 'Saved locally';
-          $('cloud-badge').textContent = fb ? 'Demo Local' : 'Not Connected';
-          $('cloud-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-50 text-zinc-700 border border-cyan-200';
-          if (manual && !fb) showToast('Add Firebase config in Account tab for cloud sync');
           return;
         }
 
         const user = fb.auth.currentUser;
         if (!user) {
           $('sync-dot').className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
-          $('sync-label').textContent = 'Sign in to sync';
+          $('sync-label').textContent = 'Sign in to backup';
           return;
         }
 
         $('sync-dot').className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse inline-block';
-        $('sync-label').textContent = 'Syncing...';
+        $('sync-label').textContent = 'Backing up...';
 
         try {
           await fb.db.collection('ledgers').doc(user.uid).set({
@@ -781,25 +747,31 @@
             updatedAt: new Date().toISOString()
           }, { merge: true });
 
-          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-400 inline-block';
-          $('sync-label').textContent = 'Synced to Firebase';
-          $('cloud-badge').textContent = 'Firebase Connected';
-          $('cloud-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-          if (manual) showToast('Synced to Firebase!');
+          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          state.lastBackupAt = nowStr;
+          saveStore();
+
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-300 inline-block';
+          $('sync-label').textContent = `Backed up ${nowStr}`;
+          if ($('last-backup-text')) {
+            $('last-backup-text').textContent = `Auto-backup runs every 10 minutes. Last backed up at ${nowStr}.`;
+          }
+          if (manual) showToast('Backed up to cloud!');
         } catch (err) {
           $('sync-dot').className = 'w-2 h-2 rounded-full bg-rose-400 inline-block';
           $('sync-label').textContent = 'Offline (saved locally)';
-          $('cloud-badge').textContent = 'Sync Error';
-          $('cloud-badge').className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
-          if (manual) showToast('Could not reach Firebase — saved locally');
+          if (manual) showToast('Offline — saved locally');
         }
       }
 
+      // Automatic 10-minute cloud backup timer
+      setInterval(() => {
+        const acc = currentAccount();
+        if (acc && !acc.isDemo) syncWithCloud(false);
+      }, 10 * 60 * 1000);
+
       // ==================== RENDERING ====================
       function renderApp() {
-        const fb = getFirebase();
-        $('auth-cloud-status').textContent = fb ? 'Firebase Ready' : 'Firebase Setup';
-
         const acc = currentAccount();
         if (!acc) {
           $('auth-screen').classList.remove('hidden');
@@ -871,7 +843,7 @@
         if (!list.length) {
           container.innerHTML = `
             <div class="text-center py-12 px-4">
-              <div class="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 text-zinc-500 flex items-center justify-center mx-auto mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 text-zinc-600 flex items-center justify-center mx-auto mb-3">
                 <i data-lucide="users" class="w-6 h-6"></i>
               </div>
               <p class="text-sm font-semibold text-zinc-700">No customers found</p>
@@ -891,7 +863,7 @@
             ? `<span data-remind-id="${c.id}" class="remind-inline inline-flex items-center gap-0.5 text-[10px] font-bold text-cyan-800 hover:underline mt-0.5">REMIND &gt;</span>`
             : '';
           return `
-            <div data-cust-id="${c.id}" role="button" tabindex="0" class="customer-row w-full bg-white px-4 py-3 flex items-center justify-between text-left hover:bg-cyan-50/40 transition cursor-pointer">
+            <div data-cust-id="${c.id}" role="button" tabindex="0" class="customer-row w-full bg-white px-4 py-3 flex items-center justify-between text-left hover:bg-zinc-50 transition cursor-pointer">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-full bg-cyan-100 text-zinc-950 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(c.name.charAt(0).toUpperCase())}</div>
                 <div class="min-w-0">
@@ -964,7 +936,7 @@
         list.innerHTML = txs.map((tx) => {
           const isGave = tx.type === 'gave';
           return `
-            <button data-tx-id="${tx.id}" type="button" class="tx-row w-full bg-white p-3.5 rounded-2xl border border-cyan-200/70 flex items-center justify-between text-left hover:border-zinc-950 transition">
+            <button data-tx-id="${tx.id}" type="button" class="tx-row w-full bg-white p-3.5 rounded-2xl border border-zinc-200 flex items-center justify-between text-left hover:border-zinc-950 transition">
               <div class="min-w-0 pr-2">
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${isGave ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}">${isGave ? 'You Gave' : 'You Got'}</span>
@@ -1011,7 +983,7 @@
         pending.sort((a, b) => b.bal - a.bal);
         $('report-top-list').innerHTML = pending.length
           ? pending.slice(0, 5).map((p) => `
-              <div class="flex items-center justify-between py-1.5 border-b border-cyan-100 last:border-0">
+              <div class="flex items-center justify-between py-1.5 border-b border-zinc-100 last:border-0">
                 <span class="font-medium text-zinc-700">${escapeHtml(p.name)}</span>
                 <span class="font-bold text-emerald-600">${formatINR(p.bal)}</span>
               </div>`).join('')
@@ -1047,10 +1019,10 @@
         $('set-business').value = acc.businessName || '';
         $('set-owner').value = acc.ownerName || '';
         $('set-upi').value = acc.upiId || '';
-        $('fb-api-key').value = (state.firebase && state.firebase.apiKey) || '';
-        $('fb-auth-domain').value = (state.firebase && state.firebase.authDomain) || '';
-        $('fb-project-id').value = (state.firebase && state.firebase.projectId) || '';
         $('toggle-pin-btn').textContent = state.pin ? 'Remove PIN' : 'Set PIN';
+        if (state.lastBackupAt) {
+          $('last-backup-text').textContent = `Auto-backup runs every 10 minutes. Last backed up at ${state.lastBackupAt}.`;
+        }
       }
 
       function switchTab(tab) {
@@ -1101,11 +1073,11 @@
         saveStore();
       }
 
-      // ==================== FIREBASE AUTH & RESET LISTENERS ====================
+      // ==================== AUTH & INTERACTIVE CONTROLS ====================
       $('tab-login').addEventListener('click', () => {
         authMode = 'login';
-        $('tab-login').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-zinc-950 text-cyan-100 shadow-xs transition';
-        $('tab-signup').className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-zinc-600 transition';
+        $('tab-login').className = 'py-2.5 text-sm font-semibold rounded-xl bg-zinc-950 text-cyan-200 shadow-xs transition-all active:scale-95';
+        $('tab-signup').className = 'py-2.5 text-sm font-semibold rounded-xl text-zinc-500 hover:text-zinc-900 transition-all active:scale-95';
         $('signup-fields').classList.add('hidden');
         $('auth-submit-btn').textContent = 'Sign In';
         $('auth-error').classList.add('hidden');
@@ -1114,12 +1086,20 @@
 
       $('tab-signup').addEventListener('click', () => {
         authMode = 'signup';
-        $('tab-signup').className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-zinc-950 text-cyan-100 shadow-xs transition';
-        $('tab-login').className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-zinc-600 transition';
+        $('tab-signup').className = 'py-2.5 text-sm font-semibold rounded-xl bg-zinc-950 text-cyan-200 shadow-xs transition-all active:scale-95';
+        $('tab-login').className = 'py-2.5 text-sm font-semibold rounded-xl text-zinc-500 hover:text-zinc-900 transition-all active:scale-95';
         $('signup-fields').classList.remove('hidden');
-        $('auth-submit-btn').textContent = 'Create Cloud Account';
+        $('auth-submit-btn').textContent = 'Create Account';
         $('auth-error').classList.add('hidden');
         $('auth-success').classList.add('hidden');
+      });
+
+      $('toggle-password-btn').addEventListener('click', () => {
+        const inp = $('auth-password');
+        const isPass = inp.type === 'password';
+        inp.type = isPass ? 'text' : 'password';
+        $('toggle-password-icon').setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+        lucide.createIcons();
       });
 
       $('auth-form').addEventListener('submit', async (e) => {
@@ -1139,7 +1119,7 @@
 
         const fb = getFirebase();
         if (!fb) {
-          err.textContent = 'Firebase is not connected yet. Tap "Firebase Setup" above or use the Demo Account.';
+          err.textContent = 'Unable to connect to cloud right now. Please check your internet.';
           err.classList.remove('hidden');
           return;
         }
@@ -1162,7 +1142,7 @@
               if (cloudAcc) upsertLocalAccount(cloudAcc);
               renderApp();
               syncWithCloud();
-              showToast('Account created! Verification email sent to ' + email);
+              showToast('Account created! Verification email sent.');
             }
           } else {
             const cred = await fb.auth.signInWithEmailAndPassword(email, password);
@@ -1170,14 +1150,14 @@
             if (cloudAcc) upsertLocalAccount(cloudAcc);
             renderApp();
             syncWithCloud();
-            showToast('Signed in!');
+            showToast('Welcome back!');
           }
         } catch (ex) {
           err.textContent = ex.message || 'Authentication failed.';
           err.classList.remove('hidden');
         } finally {
           btn.disabled = false;
-          btn.textContent = authMode === 'signup' ? 'Create Cloud Account' : 'Sign In';
+          btn.textContent = authMode === 'signup' ? 'Create Account' : 'Sign In';
         }
       });
 
@@ -1202,48 +1182,23 @@
         msgEl.classList.add('hidden');
 
         const fb = getFirebase();
-        if (!fb) {
-          msgEl.textContent = 'Firebase is not connected. Tap "Firebase Setup" at the top first.';
-          msgEl.className = 'text-xs font-medium px-3 py-2 rounded-lg text-rose-600 bg-rose-50';
-          msgEl.classList.remove('hidden');
-          return;
-        }
+        if (!fb) return;
 
         $('forgot-send-btn').disabled = true;
         $('forgot-send-btn').textContent = 'Sending link...';
         try {
           await fb.auth.sendPasswordResetEmail(email);
-          msgEl.textContent = 'Password reset link sent to ' + email + '! Check your Gmail inbox or Spam folder, click the link to set a new password, then Sign In.';
-          msgEl.className = 'text-xs font-medium px-3 py-2 rounded-lg text-emerald-700 bg-emerald-50';
+          msgEl.textContent = 'Reset link sent to ' + email + '! Check your Gmail inbox or Spam folder.';
+          msgEl.className = 'text-xs font-medium px-3 py-2.5 rounded-xl text-emerald-800 bg-emerald-50 border border-emerald-200';
           msgEl.classList.remove('hidden');
         } catch (ex) {
           msgEl.textContent = ex.message || 'Could not send reset email.';
-          msgEl.className = 'text-xs font-medium px-3 py-2 rounded-lg text-rose-600 bg-rose-50';
+          msgEl.className = 'text-xs font-medium px-3 py-2.5 rounded-xl text-rose-700 bg-rose-50 border border-rose-200';
           msgEl.classList.remove('hidden');
         } finally {
           $('forgot-send-btn').disabled = false;
-          $('forgot-send-btn').textContent = 'Send Reset Link to Gmail';
+          $('forgot-send-btn').textContent = 'Send Reset Link';
         }
-      });
-
-      $('open-cloud-setup-btn').addEventListener('click', () => {
-        $('modal-fb-api-key').value = (state.firebase && state.firebase.apiKey) || '';
-        $('modal-fb-auth-domain').value = (state.firebase && state.firebase.authDomain) || '';
-        $('modal-fb-project-id').value = (state.firebase && state.firebase.projectId) || '';
-        $('modal-cloud-setup').classList.remove('hidden');
-      });
-      $('close-cloud-setup-btn').addEventListener('click', () => $('modal-cloud-setup').classList.add('hidden'));
-      $('modal-cloud-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.firebase = {
-          apiKey: $('modal-fb-api-key').value.trim(),
-          authDomain: $('modal-fb-auth-domain').value.trim(),
-          projectId: $('modal-fb-project-id').value.trim()
-        };
-        saveStore();
-        $('modal-cloud-setup').classList.add('hidden');
-        renderApp();
-        showToast('Firebase connected!');
       });
 
       $('demo-login-btn').addEventListener('click', () => {
@@ -1286,8 +1241,8 @@
           currentFilter = chip.dataset.filter;
           document.querySelectorAll('.filter-chip').forEach((c) => {
             const active = c.dataset.filter === currentFilter;
-            c.className = 'filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ' +
-              (active ? 'bg-zinc-950 text-cyan-100' : 'bg-cyan-50 text-zinc-700 border border-cyan-200');
+            c.className = 'filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ' +
+              (active ? 'bg-zinc-950 text-cyan-200' : 'bg-zinc-100 text-zinc-700');
           });
           renderHome();
         });
@@ -1450,27 +1405,6 @@
         showToast('Business profile saved');
       });
 
-      $('cloud-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        state.firebase = {
-          apiKey: $('fb-api-key').value.trim(),
-          authDomain: $('fb-auth-domain').value.trim(),
-          projectId: $('fb-project-id').value.trim()
-        };
-        saveStore();
-        syncWithCloud(true);
-      });
-
-      $('cloud-clear-btn').addEventListener('click', () => {
-        state.firebase = { apiKey: '', authDomain: '', projectId: '' };
-        $('fb-api-key').value = '';
-        $('fb-auth-domain').value = '';
-        $('fb-project-id').value = '';
-        saveStore();
-        syncWithCloud();
-        showToast('Disconnected Firebase');
-      });
-
       $('toggle-pin-btn').addEventListener('click', () => {
         if (state.pin) {
           state.pin = null;
@@ -1483,7 +1417,7 @@
             title: 'Set 4-Digit App PIN',
             message: 'Enter a 4-digit PIN to lock your ledger on startup.',
             okText: 'Save PIN',
-            okClass: 'bg-zinc-950 text-cyan-100',
+            okClass: 'bg-zinc-950 text-cyan-200',
             showInput: true,
             onOk: () => {
               const val = $('confirm-input').value.trim();
@@ -1529,7 +1463,7 @@
 
       $('account-switcher-btn').addEventListener('click', () => {
         $('accounts-list').innerHTML = state.accounts.map((a) => `
-          <button data-acc-id="${a.id}" type="button" class="switch-acc-row w-full p-3 rounded-xl border ${a.id === state.currentAccountId ? 'border-zinc-950 bg-cyan-50' : 'border-cyan-200'} flex items-center justify-between text-left">
+          <button data-acc-id="${a.id}" type="button" class="switch-acc-row w-full p-3 rounded-xl border ${a.id === state.currentAccountId ? 'border-zinc-950 bg-cyan-50' : 'border-zinc-200'} flex items-center justify-between text-left">
             <div>
               <p class="font-bold text-sm text-zinc-900">${escapeHtml(a.businessName)}</p>
               <p class="text-xs text-zinc-500">${escapeHtml(a.identifier)}</p>
