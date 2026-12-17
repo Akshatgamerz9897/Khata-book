@@ -30,20 +30,20 @@ jobs:
           mkdir -p www
           if [ -f index.html ]; then mv -f index.html www/; fi
           if [ -f manifest.json ]; then mv -f manifest.json www/; fi
-          if [ -f icon-192.png ]; then mv -f icon-192.png www/; fi
-          if [ -f icon-512.png ]; then mv -f icon-512.png www/; fi
           npm install
           npx cap add android
           npx cap sync android
 
       - name: Apply custom Android app icon
         run: |
-          RES_DIR="android/app/src/main/res"
-          if [ -d "android-res" ]; then
-            cp -rf android-res/* "$RES_DIR/"
-          elif [ -f "icon.png" ]; then
-            python3 -m pip install -q pillow
-            python3 - << 'PYEOF'
+          set -e
+          test -f icon.png || (echo "icon.png missing!" && exit 1)
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages -q pillow
+          rm -f android/app/src/main/res/drawable/ic_launcher_background.xml
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher*.png
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher*.webp
+          python3 - << 'PYEOF'
           import os
           from PIL import Image, ImageDraw
           img = Image.open('icon.png').convert('RGBA')
@@ -75,8 +75,8 @@ jobs:
           open(os.path.join(anydpi, 'ic_launcher.xml'), 'w').write(xml)
           open(os.path.join(anydpi, 'ic_launcher_round.xml'), 'w').write(xml)
           open(os.path.join(vals, 'ic_launcher_background.xml'), 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#C80814</color>\n</resources>\n')
+          print("Custom icon applied cleanly!")
           PYEOF
-          fi
 
       - name: Build Debug APK
         run: |
@@ -89,9 +89,3 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           files: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: KhataFlow-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
