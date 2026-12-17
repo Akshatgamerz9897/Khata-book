@@ -1,0 +1,82 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Prepare desktop app files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path desktop | Out-Null
+          Copy-Item index.html desktop/index.html -Force
+          Copy-Item icon.png desktop/icon.png -Force
+
+          @'
+          const { app, BrowserWindow } = require('electron');
+          const path = require('path');
+
+          function createWindow() {
+            const win = new BrowserWindow({
+              width: 1100,
+              height: 760,
+              title: 'KhataFlow',
+              icon: path.join(__dirname, 'icon.png'),
+              autoHideMenuBar: true,
+              webPreferences: { contextIsolation: true }
+            });
+            win.loadFile('index.html');
+          }
+
+          app.whenReady().then(createWindow);
+          app.on('window-all-closed', () => {
+            if (process.platform !== 'darwin') app.quit();
+          });
+          '@ | Set-Content -Path desktop/main.js -Encoding UTF8
+
+          @'
+          {
+            "name": "khataflow",
+            "productName": "KhataFlow",
+            "version": "1.0.0",
+            "description": "KhataFlow Digital Ledger",
+            "main": "main.js",
+            "build": {
+              "appId": "com.khataflow.ledger",
+              "directories": { "output": "dist" },
+              "files": ["main.js", "index.html", "icon.png"],
+              "win": { "target": "nsis", "icon": "icon.png" },
+              "nsis": {
+                "oneClick": false,
+                "allowToChangeInstallationDirectory": true
+              }
+            }
+          }
+          '@ | Set-Content -Path desktop/package.json -Encoding UTF8
+
+      - name: Build Windows Installer (.exe)
+        shell: pwsh
+        run: |
+          cd desktop
+          npm install --save-dev electron electron-builder
+          npx electron-builder --win nsis
+
+      - name: Publish EXE to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-v1.0.${{ github.run_number }}
+          files: desktop/dist/*.exe
