@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.14.1/firebase-firestore-compat.js"></script>
@@ -157,7 +158,96 @@
       from { transform: translateY(16px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes liquidPop {
+      0% { transform: translateY(18px) scale(0.96); opacity: 0; }
+      65% { transform: translateY(-2px) scale(1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes fadeGlass {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmerBg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animate-slide-up { animation: liquidPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    main:not(.hidden), section:not(.hidden) { animation: fadeGlass 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Liquid Glass Ambient Backdrop & Frosted Surfaces */
+    body {
+      background: radial-gradient(circle at 12% 10%, rgba(209, 15, 27, 0.14), transparent 42%),
+                  radial-gradient(circle at 88% 90%, rgba(209, 15, 27, 0.10), transparent 40%),
+                  var(--bg-outer);
+    }
+    html[data-theme="dark"] body {
+      background: radial-gradient(circle at 12% 8%, rgba(200, 8, 20, 0.28), transparent 45%),
+                  radial-gradient(circle at 88% 88%, rgba(127, 29, 29, 0.22), transparent 45%),
+                  #050506;
+    }
+    #app {
+      box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.22);
+    }
+    .theme-header {
+      background-size: 160% 160%;
+      animation: shimmerBg 12s ease infinite;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .glass-card,
+    .bg-white.rounded-2xl,
+    .bg-white.rounded-3xl,
+    .bg-white.rounded-t-3xl {
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 10px 28px -14px rgba(153, 6, 15, 0.18);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background 0.25s ease;
+    }
+    html[data-theme="dark"] .glass-card,
+    html[data-theme="dark"] .bg-white.rounded-2xl,
+    html[data-theme="dark"] .bg-white.rounded-3xl,
+    html[data-theme="dark"] .bg-white.rounded-t-3xl {
+      background: rgba(28, 22, 25, 0.72) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 14px 34px -14px rgba(0, 0, 0, 0.65);
+    }
+    #bottom-nav {
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-top: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 -8px 24px -14px rgba(0, 0, 0, 0.12);
+    }
+    html[data-theme="dark"] #bottom-nav {
+      background: rgba(20, 16, 18, 0.78) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    button, .nav-btn, .filter-chip, .theme-slider, .theme-slider::before {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, color 0.2s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+    button:active { transform: scale(0.95); }
+    .brand-btn {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -8px rgba(200, 8, 20, 0.58);
+    }
+    .customer-row {
+      transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .customer-row:active { transform: scale(0.985); }
+    .backdrop-blur-xs {
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+    }
+    #toast {
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      background: rgba(185, 16, 28, 0.88) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 10px 28px -8px rgba(0,0,0,0.4);
+      animation: liquidPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="text-zinc-900 antialiased min-h-screen flex justify-center">
@@ -573,8 +663,8 @@
             <input id="cust-name" type="text" required placeholder="e.g. Amit Kumar" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-zinc-600 mb-1">Mobile Number</label>
-            <input id="cust-phone" type="tel" placeholder="e.g. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
+            <label class="block text-xs font-semibold text-zinc-600 mb-1">Mobile Number <span class="font-normal text-zinc-400">(Optional)</span></label>
+            <input id="cust-phone" type="tel" placeholder="Optional — e.g. 9876543210" class="theme-input w-full px-3.5 py-2.5 rounded-xl border text-sm outline-none" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Address / Note (Optional)</label>
@@ -643,6 +733,39 @@
         <div class="flex gap-2">
           <button id="confirm-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-zinc-100 text-zinc-700 font-semibold text-xs">Cancel</button>
           <button id="confirm-ok-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-xs">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== REMIND & PDF STATEMENT MODAL ==================== -->
+    <div id="modal-remind" class="hidden fixed inset-0 bg-zinc-950/55 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="glass-card bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-zinc-950">Send Reminder &amp; PDF</h3>
+            <p id="remind-modal-cust" class="text-xs text-zinc-500 mt-0.5"></p>
+          </div>
+          <button id="close-remind-modal" type="button" class="p-1.5 rounded-xl hover:bg-zinc-100">
+            <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
+          </button>
+        </div>
+
+        <div class="rounded-2xl p-4 border text-center" style="background: var(--bg-tint); border-color: var(--border);">
+          <p id="remind-modal-label" class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Balance</p>
+          <p id="remind-modal-amount" class="text-3xl font-extrabold mt-0.5 text-red-600">₹0</p>
+          <p id="remind-modal-sub" class="text-[11px] text-zinc-500 mt-1"></p>
+        </div>
+
+        <div class="space-y-2.5">
+          <button id="remind-share-pdf-btn" type="button" class="brand-btn w-full py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4"></i> Send / Download Ledger PDF
+          </button>
+          <button id="remind-send-wa-btn" type="button" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i> Send on WhatsApp
+          </button>
+          <button id="remind-copy-btn" type="button" class="brand-outline-btn w-full py-2.5 rounded-2xl font-semibold text-xs flex items-center justify-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Reminder Text
+          </button>
         </div>
       </div>
     </div>
@@ -760,30 +883,183 @@
         }
       }
 
-      function openWhatsAppReminder(cust, acc) {
-        const bal = getCustomerBalance(cust);
-        const upiLine = acc.upiId ? ` You can pay via UPI: ${acc.upiId}` : '';
-        const msg = bal > 0
-          ? `Namaste ${cust.name}, your pending balance with ${acc.businessName} is ${formatINR(bal)}.${upiLine} Thank you!`
-          : `Namaste ${cust.name}, your ledger statement with ${acc.businessName} is up to date (Balance: ${formatINR(bal)}).`;
+      let activeRemindContext = null;
 
-        const cleanPhone = (cust.phone || '').replace(/\D/g, '');
-        const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
-        if (waPhone) {
-          window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-        } else {
-          try {
-            navigator.clipboard.writeText(msg);
-          } catch (e) {
-            const ta = document.createElement('textarea');
-            ta.value = msg;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            ta.remove();
-          }
-          showToast('Reminder copied to clipboard!');
+      function buildReminderText(cust, acc) {
+        const bal = getCustomerBalance(cust);
+        const upiLine = acc.upiId ? `\nUPI ID: ${acc.upiId}` : '';
+        if (bal > 0) {
+          return `Namaste ${cust.name}, your pending balance with ${acc.businessName} is ${formatINR(bal)} (left to pay).${upiLine}\nThank you!`;
+        } else if (bal < 0) {
+          return `Namaste ${cust.name}, ${acc.businessName} has ${formatINR(Math.abs(bal))} left to give you.${upiLine}\nThank you!`;
         }
+        return `Namaste ${cust.name}, your ledger with ${acc.businessName} is completely settled (Balance: ₹0). Thank you!`;
+      }
+
+      function generateLedgerPdfBlob(cust, acc) {
+        if (!window.jspdf || !window.jspdf.jsPDF) return null;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const bal = getCustomerBalance(cust);
+
+        // Compute totals and chronological entries
+        const txs = [...(cust.transactions || [])].sort((a, b) => (a.date + a.createdAt).localeCompare(b.date + b.createdAt));
+        let totalGave = 0, totalGot = 0;
+        txs.forEach((t) => { if (t.type === 'gave') totalGave += Number(t.amount || 0); else totalGot += Number(t.amount || 0); });
+
+        // Header Banner
+        doc.setFillColor(200, 8, 20);
+        doc.rect(0, 0, pageW, 92, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(20);
+        doc.setFont('helvetica', 'bold');
+        doc.text(acc.businessName || 'KhataBook', 36, 40);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.text('LEDGER STATEMENT / PAYMENT REMINDER', 36, 58);
+        if (acc.ownerName) doc.text('Owner: ' + acc.ownerName, 36, 74);
+        const today = new Date().toLocaleDateString('en-IN');
+        doc.text('Date: ' + today, pageW - 36, 40, { align: 'right' });
+        if (acc.upiId) doc.text('UPI: ' + acc.upiId, pageW - 36, 58, { align: 'right' });
+
+        // Customer Box
+        doc.setTextColor(24, 24, 27);
+        doc.setFontSize(13);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Customer: ' + cust.name, 36, 122);
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(90, 90, 100);
+        doc.text(cust.phone ? ('Phone: ' + cust.phone) : 'Phone: Not provided', 36, 138);
+        if (cust.note) doc.text('Note: ' + cust.note, 36, 152);
+
+        // Summary Highlight Card
+        const cardY = 168;
+        doc.setFillColor(254, 242, 242);
+        doc.roundedRect(36, cardY, pageW - 72, 66, 8, 8, 'F');
+        doc.setDrawColor(220, 38, 38);
+        doc.roundedRect(36, cardY, pageW - 72, 66, 8, 8, 'S');
+
+        const fmtPdf = (n) => 'Rs. ' + Number(Math.abs(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        doc.setFontSize(9);
+        doc.setTextColor(113, 113, 122);
+        doc.text('TOTAL GIVEN', 54, cardY + 22);
+        doc.text('TOTAL RECEIVED', 200, cardY + 22);
+        const statusLbl = bal > 0 ? 'LEFT TO PAY (DUE)' : bal < 0 ? 'LEFT TO RECEIVE' : 'SETTLED BALANCE';
+        doc.text(statusLbl, pageW - 54, cardY + 22, { align: 'right' });
+
+        doc.setFontSize(14);
+        doc.setFont('helvetica', 'bold');
+        doc.setTextColor(200, 8, 20);
+        doc.text(fmtPdf(totalGave), 54, cardY + 44);
+        doc.setTextColor(5, 150, 105);
+        doc.text(fmtPdf(totalGot), 200, cardY + 44);
+        doc.setTextColor(bal > 0 ? 200 : bal < 0 ? 5 : 24, bal > 0 ? 8 : bal < 0 ? 150 : 24, bal > 0 ? 20 : bal < 0 ? 105 : 27);
+        doc.text(fmtPdf(bal), pageW - 54, cardY + 44, { align: 'right' });
+
+        // Transactions Table Header
+        let y = 264;
+        doc.setFillColor(24, 24, 27);
+        doc.rect(36, y, pageW - 72, 24, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'bold');
+        doc.text('DATE', 46, y + 15);
+        doc.text('DETAILS / BILL', 120, y + 15);
+        doc.text('GAVE', 340, y + 15, { align: 'right' });
+        doc.text('GOT', 430, y + 15, { align: 'right' });
+        doc.text('BALANCE', pageW - 46, y + 15, { align: 'right' });
+        y += 24;
+
+        let running = 0;
+        doc.setFont('helvetica', 'normal');
+        if (!txs.length) {
+          doc.setTextColor(120, 120, 130);
+          doc.text('No transactions recorded yet.', 46, y + 20);
+        } else {
+          txs.forEach((t, idx) => {
+            if (y > 760) { doc.addPage(); y = 40; }
+            const amt = Number(t.amount || 0);
+            running += t.type === 'gave' ? amt : -amt;
+            if (idx % 2 === 1) {
+              doc.setFillColor(249, 249, 251);
+              doc.rect(36, y, pageW - 72, 22, 'F');
+            }
+            doc.setTextColor(39, 39, 42);
+            doc.text(t.date || '', 46, y + 14);
+            const detail = ((t.note || 'Entry') + (t.billNo ? ' (#' + t.billNo + ')' : '')).slice(0, 34);
+            doc.text(detail, 120, y + 14);
+            doc.setTextColor(200, 8, 20);
+            doc.text(t.type === 'gave' ? fmtPdf(amt) : '-', 340, y + 14, { align: 'right' });
+            doc.setTextColor(5, 150, 105);
+            doc.text(t.type === 'got' ? fmtPdf(amt) : '-', 430, y + 14, { align: 'right' });
+            doc.setTextColor(24, 24, 27);
+            doc.text(fmtPdf(running) + (running > 0 ? ' Dr' : running < 0 ? ' Cr' : ''), pageW - 46, y + 14, { align: 'right' });
+            y += 22;
+          });
+        }
+
+        // Footer
+        doc.setFontSize(8.5);
+        doc.setTextColor(140, 140, 150);
+        doc.text('Generated by KhataBook — Your Business Partner', pageW / 2, doc.internal.pageSize.getHeight() - 26, { align: 'center' });
+
+        const safeName = (cust.name || 'customer').replace(/[^a-z0-9]/gi, '_');
+        return { blob: doc.output('blob'), filename: `${safeName}_Ledger_${today.replace(/\//g, '-')}.pdf` };
+      }
+
+      async function shareOrDownloadLedgerPdf(cust, acc) {
+        const res = generateLedgerPdfBlob(cust, acc);
+        if (!res) {
+          showToast('PDF library still loading. Try again in a moment.');
+          return;
+        }
+        const msg = buildReminderText(cust, acc);
+        const file = new File([res.blob], res.filename, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: `${cust.name} Ledger Statement`, text: msg, files: [file] });
+            showToast('PDF shared!');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        // Fallback: direct download
+        const url = URL.createObjectURL(res.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = res.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('Ledger PDF downloaded! Attach it on WhatsApp.');
+      }
+
+      function openWhatsAppReminder(cust, acc) {
+        activeRemindContext = { cust, acc };
+        const bal = getCustomerBalance(cust);
+        $('remind-modal-cust').textContent = cust.phone ? `${cust.name} • ${cust.phone}` : `${cust.name} • No number saved`;
+        if (bal > 0) {
+          $('remind-modal-label').textContent = 'Left to Get (Customer Owes You)';
+          $('remind-modal-amount').textContent = formatINR(bal);
+          $('remind-modal-amount').className = 'text-3xl font-extrabold mt-0.5 text-red-600';
+          $('remind-modal-sub').textContent = 'Send a PDF statement showing their pending balance.';
+        } else if (bal < 0) {
+          $('remind-modal-label').textContent = 'Left to Give (You Owe Customer)';
+          $('remind-modal-amount').textContent = formatINR(Math.abs(bal));
+          $('remind-modal-amount').className = 'text-3xl font-extrabold mt-0.5 text-emerald-600';
+          $('remind-modal-sub').textContent = 'Send a PDF statement confirming the advance/credit left.';
+        } else {
+          $('remind-modal-label').textContent = 'Account Settled';
+          $('remind-modal-amount').textContent = '₹0';
+          $('remind-modal-amount').className = 'text-3xl font-extrabold mt-0.5 text-zinc-700';
+          $('remind-modal-sub').textContent = 'Share their complete settled PDF ledger statement.';
+        }
+        $('modal-remind').classList.remove('hidden');
+        lucide.createIcons();
       }
 
       // ==================== DEMO SEED ====================
@@ -1022,8 +1298,8 @@
           const label = bal > 0 ? "You'll get" : bal < 0 ? "You'll give" : 'Settled';
           const lastTx = (c.transactions || [])[c.transactions.length - 1];
           const sub = lastTx ? `${lastTx.date}${lastTx.note ? ' • ' + escapeHtml(lastTx.note) : ''}` : (c.phone || 'No entries yet');
-          const remindHtml = bal > 0
-            ? `<span data-remind-id="${c.id}" class="remind-inline inline-flex items-center gap-0.5 text-[10px] font-bold text-red-700 hover:underline mt-0.5">REMIND &gt;</span>`
+          const remindHtml = bal !== 0
+            ? `<span data-remind-id="${c.id}" class="remind-inline inline-flex items-center gap-0.5 text-[10px] font-bold ${bal > 0 ? 'text-red-700' : 'text-emerald-700'} hover:underline mt-0.5">REMIND PDF &gt;</span>`
             : '';
           return `
             <div data-cust-id="${c.id}" role="button" tabindex="0" class="customer-row w-full bg-white px-4 py-3 flex items-center justify-between text-left hover:bg-zinc-50 transition cursor-pointer">
@@ -1670,6 +1946,39 @@
       $('confirm-ok-btn').addEventListener('click', () => {
         $('modal-confirm').classList.add('hidden');
         if (confirmCallback) confirmCallback();
+      });
+
+      // ==================== REMIND MODAL CONTROLS ====================
+      $('close-remind-modal').addEventListener('click', () => $('modal-remind').classList.add('hidden'));
+      $('remind-share-pdf-btn').addEventListener('click', () => {
+        if (!activeRemindContext) return;
+        shareOrDownloadLedgerPdf(activeRemindContext.cust, activeRemindContext.acc);
+      });
+      $('remind-send-wa-btn').addEventListener('click', () => {
+        if (!activeRemindContext) return;
+        const { cust, acc } = activeRemindContext;
+        const msg = buildReminderText(cust, acc);
+        const cleanPhone = (cust.phone || '').replace(/\D/g, '');
+        const waPhone = cleanPhone.length === 10 ? '91' + cleanPhone : cleanPhone;
+        const url = waPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+          : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+      });
+      $('remind-copy-btn').addEventListener('click', () => {
+        if (!activeRemindContext) return;
+        const msg = buildReminderText(activeRemindContext.cust, activeRemindContext.acc);
+        try {
+          navigator.clipboard.writeText(msg);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = msg;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('Reminder text copied!');
       });
 
       // ==================== THEME SLIDER (LIGHT / DARK) ====================
