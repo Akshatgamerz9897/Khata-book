@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KhataFlow — Ad-Free Digital Ledger</title>
+  <title>KhataBook — Ad-Free Digital Ledger</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -14,10 +14,142 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg-outer: #f4ecec;
+      --bg-app: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-muted: #f8f5f5;
+      --bg-tint: #fef2f2;
+      --border: #ebe4e4;
+      --text-main: #18181b;
+      --text-sub: #71717a;
+      --brand: #c80814;
+      --brand-dark: #99060f;
+      --brand-soft: #fee2e2;
+      --header-bg: linear-gradient(135deg, #d10f1b 0%, #99060f 100%);
+      --card-shadow: 0 10px 28px -12px rgba(200, 8, 20, 0.22);
+    }
+    html[data-theme="dark"] {
+      --bg-outer: #050506;
+      --bg-app: #0f0e10;
+      --bg-surface: #181619;
+      --bg-muted: #221f23;
+      --bg-tint: #2b1114;
+      --border: #2e292f;
+      --text-main: #fafafa;
+      --text-sub: #a1a1aa;
+      --brand: #e11d2a;
+      --brand-dark: #b91c1c;
+      --brand-soft: #3b1316;
+      --header-bg: linear-gradient(135deg, #5c0a10 0%, #240709 65%, #121012 100%);
+      --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    #app {
+      background-color: var(--bg-app);
+      border-color: var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .theme-header { background: var(--header-bg); }
+    .theme-surface { background-color: var(--bg-surface); border-color: var(--border); color: var(--text-main); }
+    .theme-muted { background-color: var(--bg-muted); border-color: var(--border); color: var(--text-main); }
+    .theme-tint { background-color: var(--bg-tint); }
+    .theme-input {
+      background-color: var(--bg-muted);
+      border-color: var(--border);
+      color: var(--text-main);
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .theme-input:focus {
+      background-color: var(--bg-surface);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(200, 8, 20, 0.14);
+    }
+    .theme-input::placeholder { color: var(--text-sub); }
+    .brand-btn {
+      background: linear-gradient(135deg, #d8101c 0%, #b00711 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(200, 8, 20, 0.55);
+    }
+    .brand-btn:hover { filter: brightness(1.06); }
+    .brand-outline-btn {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+    }
+    .brand-outline-btn:hover { border-color: var(--brand); }
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 52px;
+      height: 28px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .theme-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .theme-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #e4e4e7;
+      border: 1px solid #d4d4d8;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .theme-slider::before {
+      content: '☀️';
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .theme-switch input:checked + .theme-slider {
+      background: #3f1014;
+      border-color: #991b1b;
+    }
+    .theme-switch input:checked + .theme-slider::before {
+      content: '🌙';
+      transform: translateX(24px);
+      background: #c80814;
+    }
+    html[data-theme="dark"] .bg-white { background-color: var(--bg-surface) !important; }
+    html[data-theme="dark"] .bg-zinc-50 { background-color: var(--bg-app) !important; }
+    html[data-theme="dark"] .bg-zinc-100 { background-color: var(--bg-muted) !important; }
+    html[data-theme="dark"] .bg-rose-50 { background-color: var(--bg-tint) !important; }
+    html[data-theme="dark"] .border-zinc-100,
+    html[data-theme="dark"] .border-zinc-200 { border-color: var(--border) !important; }
+    html[data-theme="dark"] .divide-zinc-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+    html[data-theme="dark"] .text-red-600,
+    html[data-theme="dark"] .text-zinc-900,
+    html[data-theme="dark"] .text-zinc-800 { color: #fafafa !important; }
+    html[data-theme="dark"] .text-zinc-700,
+    html[data-theme="dark"] .text-zinc-600 { color: #d4d4d8 !important; }
+    html[data-theme="dark"] .text-zinc-500,
+    html[data-theme="dark"] .text-zinc-400 { color: #a1a1aa !important; }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select {
+      background-color: var(--bg-muted) !important;
+      border-color: var(--border) !important;
+      color: #fafafa !important;
+    }
+    html[data-theme="dark"] #bottom-nav {
+      background-color: #141215 !important;
+      border-color: var(--border) !important;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -33,150 +165,165 @@
   <div id="app" class="w-full max-w-md bg-white min-h-screen shadow-xl flex flex-col relative overflow-hidden border-x border-zinc-200">
 
     <!-- ==================== AUTH SCREEN ==================== -->
-    <div id="auth-screen" class="hidden flex-1 flex flex-col bg-zinc-50 text-zinc-900 overflow-y-auto">
-      <!-- Sleek Black Hero Header with Soft Light-Cyan Accent -->
-      <div class="bg-zinc-950 text-white px-6 pt-10 pb-14 rounded-b-[2rem] relative overflow-hidden shrink-0">
-        <div class="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-cyan-300/10 blur-2xl pointer-events-none"></div>
-        <div class="relative z-10">
-          <div class="flex items-center justify-between">
-            <div class="w-12 h-12 rounded-2xl bg-cyan-200 text-zinc-950 flex items-center justify-center shadow-md">
-              <i data-lucide="book-open-check" class="w-6 h-6"></i>
-            </div>
-            <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-zinc-900 text-cyan-200 border border-zinc-800">
-              Zero Ads • Cloud Sync
-            </span>
+    <div id="auth-screen" class="hidden flex-1 flex flex-col justify-between overflow-y-auto relative theme-surface" style="background-color: var(--bg-app);">
+      <!-- Top Bar with Theme Toggle Slider -->
+      <div class="flex items-center justify-between px-5 pt-5 pb-1 relative z-10">
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full" style="background: var(--bg-tint); color: var(--brand);">Zero Ads • Cloud Sync</span>
+        <label class="theme-switch" title="Toggle Light / Dark Theme" aria-label="Toggle theme">
+          <input id="theme-toggle-auth" type="checkbox" class="theme-toggle-input" />
+          <span class="theme-slider"></span>
+        </label>
+      </div>
+
+      <!-- Center Brand + Login Card (Matches Mockup) -->
+      <div class="px-6 pt-3 pb-4 flex-1 flex flex-col justify-center relative z-10">
+        <div class="flex flex-col items-center text-center mb-6 animate-slide-up">
+          <!-- Ledger Book Brand Icon -->
+          <div class="w-20 h-20 mb-3 flex items-center justify-center drop-shadow-md">
+            <svg viewBox="0 0 120 120" class="w-20 h-20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="26" y="16" width="68" height="88" rx="12" fill="none" stroke="#C80814" stroke-width="6" transform="rotate(-4 60 60)"/>
+              <rect x="22" y="14" width="68" height="88" rx="12" fill="#FFFFFF" stroke="#C80814" stroke-width="5" transform="rotate(-4 56 58)"/>
+              <path d="M68 12 L81 11 L83 38 L75 31 L69 39 Z" fill="#D8101C"/>
+              <rect x="34" y="42" width="30" height="7" rx="3.5" fill="#FCA5A5" transform="rotate(-4 49 45)"/>
+              <rect x="35" y="55" width="26" height="7" rx="3.5" fill="#FCA5A5" transform="rotate(-4 48 58)"/>
+              <rect x="36" y="68" width="20" height="7" rx="3.5" fill="#FCA5A5" transform="rotate(-4 46 71)"/>
+            </svg>
           </div>
-          <h1 class="text-3xl font-extrabold tracking-tight mt-5">KhataFlow</h1>
-          <p class="text-zinc-400 mt-1 text-sm leading-relaxed">Smart, ad-free Udhar Khata for your business. Auto-backed up every 10 minutes.</p>
+          <h1 class="text-3xl font-extrabold tracking-tight leading-none">
+            <span style="color: var(--text-main);">Khata</span><span style="color: #D8101C;">Book</span>
+          </h1>
+          <p class="text-xs font-medium mt-1.5" style="color: var(--text-sub);">Your Business Partner</p>
+        </div>
+
+        <!-- Hidden tabs kept for seamless state switching -->
+        <div id="auth-tabs" class="hidden grid grid-cols-2 rounded-2xl bg-zinc-100 p-1 mb-4">
+          <button id="tab-login" type="button" class="py-2 text-xs font-bold rounded-xl">Login</button>
+          <button id="tab-signup" type="button" class="py-2 text-xs font-bold rounded-xl">Create Account</button>
+        </div>
+
+        <form id="auth-form" class="space-y-3.5 animate-slide-up">
+          <div id="signup-fields" class="hidden space-y-3 animate-slide-up">
+            <div class="relative">
+              <i data-lucide="store" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="auth-business" type="text" placeholder="Business / Shop Name" class="theme-input w-full pl-10 pr-3.5 py-3 rounded-xl border text-sm outline-none" />
+            </div>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="auth-owner" type="text" placeholder="Owner Name (Optional)" class="theme-input w-full pl-10 pr-3.5 py-3 rounded-xl border text-sm outline-none" />
+            </div>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="auth-identifier" type="email" required placeholder="Email Address" class="theme-input w-full pl-10 pr-3.5 py-3 rounded-xl border text-sm outline-none" />
+          </div>
+
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="auth-password" type="password" required placeholder="Password" class="theme-input w-full pl-10 pr-11 py-3 rounded-xl border text-sm outline-none" />
+            <button id="toggle-password-btn" type="button" aria-label="Show or hide password" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-red-600 transition">
+              <i id="toggle-password-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <p id="auth-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl"></p>
+          <p id="auth-success" class="hidden text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl"></p>
+
+          <button id="auth-submit-btn" type="submit" class="brand-btn w-full py-3.5 rounded-full font-bold text-sm active:scale-[0.98] transition-all">Login</button>
+
+          <div class="text-center pt-1">
+            <button id="forgot-password-link" type="button" class="text-xs font-semibold hover:underline transition" style="color: var(--brand);">Forgot Password?</button>
+          </div>
+
+          <div class="flex items-center gap-3 py-1">
+            <div class="flex-1 h-px" style="background: var(--border);"></div>
+            <span class="text-xs font-medium" style="color: var(--text-sub);">or</span>
+            <div class="flex-1 h-px" style="background: var(--border);"></div>
+          </div>
+
+          <button id="auth-switch-mode-btn" type="button" class="brand-outline-btn w-full py-3 rounded-full font-semibold text-sm active:scale-[0.98] transition-all">Create New Account</button>
+        </form>
+
+        <!-- Forgot Password Flow -->
+        <div id="forgot-panel" class="hidden space-y-3.5 animate-slide-up">
+          <div class="flex items-center gap-2 mb-1">
+            <button id="back-to-login-btn" type="button" class="p-1.5 rounded-lg bg-zinc-100 text-zinc-700 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            </button>
+            <h2 class="text-base font-bold" style="color: var(--text-main);">Reset Password</h2>
+          </div>
+          <p class="text-xs" style="color: var(--text-sub);">Enter your registered email. We'll send a password-reset link straight to your inbox.</p>
+
+          <form id="forgot-send-form" class="space-y-3">
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="forgot-email" type="email" required placeholder="yourname@gmail.com" class="theme-input w-full pl-10 pr-3.5 py-3 rounded-xl border text-sm outline-none" />
+            </div>
+            <button id="forgot-send-btn" type="submit" class="brand-btn w-full py-3 rounded-full font-bold text-sm active:scale-[0.98] transition">Send Reset Link</button>
+          </form>
+
+          <p id="forgot-msg" class="hidden text-xs font-medium px-3 py-2.5 rounded-xl"></p>
+        </div>
+
+        <div class="mt-4 flex justify-center">
+          <button id="demo-login-btn" type="button" class="text-[11px] font-semibold px-3.5 py-1.5 rounded-full transition active:scale-95" style="color: var(--text-sub);">
+            Try Instant Demo Account →
+          </button>
         </div>
       </div>
 
-      <!-- Floating Interactive Auth Card -->
-      <div class="px-5 -mt-8 flex-1 flex flex-col justify-between pb-6">
-        <div class="bg-white rounded-3xl p-6 shadow-lg shadow-zinc-950/5 border border-zinc-200/80 animate-slide-up">
-          <!-- Pill Switcher -->
-          <div id="auth-tabs" class="grid grid-cols-2 rounded-2xl bg-zinc-100 p-1 mb-5">
-            <button id="tab-login" type="button" class="py-2.5 text-sm font-semibold rounded-xl bg-zinc-950 text-cyan-200 shadow-xs transition-all active:scale-95">Sign In</button>
-            <button id="tab-signup" type="button" class="py-2.5 text-sm font-semibold rounded-xl text-zinc-500 hover:text-zinc-900 transition-all active:scale-95">Create Account</button>
-          </div>
-
-          <form id="auth-form" class="space-y-4">
-            <div id="signup-fields" class="hidden space-y-3.5 animate-slide-up">
-              <div>
-                <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Business / Shop Name *</label>
-                <div class="relative">
-                  <i data-lucide="store" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                  <input id="auth-business" type="text" placeholder="e.g. Sharma General Store" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
-                </div>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Owner Name</label>
-                <div class="relative">
-                  <i data-lucide="user" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                  <input id="auth-owner" type="text" placeholder="e.g. Rajesh Sharma" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider mb-1.5">Email Address *</label>
-              <div class="relative">
-                <i data-lucide="mail" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="auth-identifier" type="email" required placeholder="yourname@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
-              </div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Password *</label>
-                <button id="forgot-password-link" type="button" class="text-xs font-semibold text-cyan-800 hover:text-zinc-950 transition">Forgot Password?</button>
-              </div>
-              <div class="relative">
-                <i data-lucide="lock" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="auth-password" type="password" required placeholder="Minimum 6 characters" class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 focus:ring-2 focus:ring-cyan-200/60 outline-none text-sm transition" />
-                <button id="toggle-password-btn" type="button" aria-label="Show or hide password" class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-800 transition">
-                  <i id="toggle-password-icon" data-lucide="eye" class="w-4 h-4"></i>
-                </button>
-              </div>
-            </div>
-
-            <p id="auth-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-xl"></p>
-            <p id="auth-success" class="hidden text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl"></p>
-
-            <button id="auth-submit-btn" type="submit" class="w-full py-3.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-sm shadow-md shadow-zinc-950/15 active:scale-[0.98] transition-all">Sign In</button>
-          </form>
-
-          <!-- Forgot Password Flow -->
-          <div id="forgot-panel" class="hidden space-y-3.5 animate-slide-up">
-            <div class="flex items-center gap-2 mb-1">
-              <button id="back-to-login-btn" type="button" class="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              </button>
-              <h2 class="text-base font-bold text-zinc-950">Reset Password</h2>
-            </div>
-            <p class="text-xs text-zinc-500">Enter your registered Gmail. We'll send a password-reset link straight to your inbox.</p>
-
-            <form id="forgot-send-form" class="space-y-3">
-              <div class="relative">
-                <i data-lucide="mail" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="forgot-email" type="email" required placeholder="yourname@gmail.com" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white focus:border-zinc-950 outline-none text-sm" />
-              </div>
-              <button id="forgot-send-btn" type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-sm active:scale-[0.98] transition">Send Reset Link</button>
-            </form>
-
-            <p id="forgot-msg" class="hidden text-xs font-medium px-3 py-2.5 rounded-xl"></p>
-          </div>
-
-          <div class="mt-5 pt-4 border-t border-zinc-100 flex items-center justify-center">
-            <button id="demo-login-btn" type="button" class="text-xs font-semibold px-4 py-2 rounded-full bg-cyan-50 hover:bg-cyan-100 text-zinc-900 border border-cyan-200 transition active:scale-95">
-              Try Instant Demo Account →
-            </button>
-          </div>
-        </div>
-
-        <p class="text-center text-[11px] text-zinc-400 mt-5">Encrypted Cloud Ledger • Auto-Backup Every 10 Mins</p>
+      <!-- Sweeping Red Bottom Wave (Matches Mockup) -->
+      <div class="w-full overflow-hidden leading-none shrink-0 pointer-events-none select-none">
+        <svg viewBox="0 0 400 54" class="w-full h-14 block" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,18 Q95,58 210,24 T400,12 L400,54 L0,54 Z" fill="#C80814" opacity="0.16"/>
+          <path d="M0,30 Q120,-4 250,36 T400,20 L400,54 L0,54 Z" fill="#C80814"/>
+        </svg>
       </div>
     </div>
 
     <!-- ==================== PIN LOCK SCREEN ==================== -->
-    <div id="pin-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 bg-zinc-950 text-white">
-      <div class="w-14 h-14 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-4">
-        <i data-lucide="lock" class="w-7 h-7 text-cyan-300"></i>
+    <div id="pin-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 theme-header text-white">
+      <div class="w-14 h-14 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center mb-4">
+        <i data-lucide="lock" class="w-7 h-7 text-white"></i>
       </div>
       <h2 class="text-xl font-bold">Enter App PIN</h2>
-      <p id="pin-business-name" class="text-zinc-400 text-xs mt-1 mb-6">Locked for security</p>
+      <p id="pin-business-name" class="text-red-100 text-xs mt-1 mb-6">Locked for security</p>
       <div class="flex gap-3 mb-6">
-        <input id="pin-unlock-input" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-2xl font-bold py-2.5 rounded-xl bg-zinc-900 border border-zinc-700 focus:border-cyan-300 outline-none" />
+        <input id="pin-unlock-input" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-2xl font-bold py-2.5 rounded-xl bg-white/15 border border-white/30 text-white placeholder-white/60 outline-none" />
       </div>
-      <p id="pin-error" class="hidden text-xs text-rose-400 mb-3">Incorrect PIN. Try again.</p>
-      <button id="pin-unlock-btn" type="button" class="px-8 py-2.5 rounded-xl bg-cyan-200 hover:bg-cyan-100 text-zinc-950 font-bold text-sm active:scale-95 transition">Unlock</button>
+      <p id="pin-error" class="hidden text-xs text-red-200 mb-3">Incorrect PIN. Try again.</p>
+      <button id="pin-unlock-btn" type="button" class="px-8 py-2.5 rounded-full bg-white text-red-700 font-bold text-sm active:scale-95 transition shadow-md">Unlock</button>
     </div>
 
     <!-- ==================== MAIN APP SHELL ==================== -->
     <div id="main-shell" class="hidden flex-1 flex flex-col h-screen">
 
       <!-- TOP HEADER -->
-      <header id="main-header" class="bg-zinc-950 text-white px-4 pt-3.5 pb-3 shrink-0">
+      <header id="main-header" class="theme-header text-white px-4 pt-3.5 pb-4 shrink-0">
         <div class="flex items-center justify-between gap-2">
           <button id="account-switcher-btn" type="button" class="flex items-center gap-2.5 text-left min-w-0">
-            <div id="header-avatar" class="w-8 h-8 rounded-lg bg-cyan-200 text-zinc-950 flex items-center justify-center font-extrabold text-sm shrink-0">S</div>
+            <div id="header-avatar" class="w-9 h-9 rounded-xl bg-white text-red-700 flex items-center justify-center font-extrabold text-sm shrink-0 shadow-sm">S</div>
             <div class="min-w-0">
               <div class="flex items-center gap-1">
                 <h1 id="header-business-name" class="font-bold text-base truncate">My Business</h1>
-                <i data-lucide="chevron-down" class="w-4 h-4 text-cyan-300 shrink-0"></i>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-red-100 shrink-0"></i>
               </div>
-              <div class="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                <span id="sync-dot" class="w-2 h-2 rounded-full bg-cyan-300 inline-block"></span>
+              <div class="flex items-center gap-1.5 text-[11px] text-red-100/90">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span>
                 <span id="sync-label">Auto-backup: 10m</span>
               </div>
             </div>
           </button>
 
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="sync-now-btn" type="button" title="Backup Now" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 active:scale-95 transition">
+            <label class="theme-switch" title="Light / Dark Theme" aria-label="Toggle theme" style="transform: scale(0.86);">
+              <input id="theme-toggle-header" type="checkbox" class="theme-toggle-input" />
+              <span class="theme-slider"></span>
+            </label>
+            <button id="sync-now-btn" type="button" title="Backup Now" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white active:scale-95 transition">
               <i data-lucide="refresh-cw" class="w-4 h-4"></i>
             </button>
-            <button id="header-settings-btn" type="button" title="Account & Settings" class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-cyan-200 active:scale-95 transition">
+            <button id="header-settings-btn" type="button" title="Account & Settings" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white active:scale-95 transition">
               <i data-lucide="settings" class="w-4 h-4"></i>
             </button>
           </div>
@@ -185,12 +332,12 @@
 
       <!-- VIEW: HOME (KHATABOOK-STYLE LEDGER) -->
       <main id="view-home" class="flex-1 flex flex-col overflow-hidden bg-white">
-        <div class="bg-cyan-50/80 px-3.5 pt-3 pb-3 border-b border-zinc-200/80 shrink-0">
-          <div class="bg-white rounded-2xl border border-zinc-200 shadow-xs overflow-hidden">
-            <div class="grid grid-cols-2 divide-x divide-zinc-100 py-3 px-2 text-center">
+        <div class="px-3.5 pt-2.5 pb-3 border-b border-zinc-200/80 shrink-0 theme-tint">
+          <div class="bg-white rounded-2xl border border-zinc-200 overflow-hidden" style="box-shadow: var(--card-shadow);">
+            <div class="grid grid-cols-2 divide-x divide-zinc-100 py-3.5 px-2 text-center">
               <div>
                 <p class="text-[11px] font-medium text-zinc-500">You will give</p>
-                <p id="total-give" class="text-lg font-extrabold text-rose-600 mt-0.5">₹0</p>
+                <p id="total-give" class="text-lg font-extrabold text-red-600 mt-0.5">₹0</p>
               </div>
               <div>
                 <p class="text-[11px] font-medium text-zinc-500">You will get</p>
@@ -198,8 +345,8 @@
               </div>
             </div>
             <div class="bg-zinc-50 border-t border-zinc-100 px-3.5 py-2 flex items-center justify-between text-xs">
-              <span class="text-zinc-600">Net: <strong id="net-balance" class="text-zinc-950">₹0</strong></span>
-              <button id="open-reports-shortcut" type="button" class="flex items-center gap-1 font-bold text-zinc-900 hover:text-cyan-800 uppercase tracking-wide text-[11px]">
+              <span class="text-zinc-600">Net: <strong id="net-balance" class="text-red-600">₹0</strong></span>
+              <button id="open-reports-shortcut" type="button" class="flex items-center gap-1 font-bold uppercase tracking-wide text-[11px]" style="color: var(--brand);">
                 View Report <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -220,7 +367,7 @@
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button data-filter="all" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-950 text-cyan-200 whitespace-nowrap transition">All</button>
+            <button data-filter="all" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-red-600 text-white whitespace-nowrap transition">All</button>
             <button data-filter="get" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 whitespace-nowrap transition">You'll Get</button>
             <button data-filter="give" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 whitespace-nowrap transition">You'll Give</button>
             <button data-filter="settled" type="button" class="filter-chip px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 text-zinc-700 whitespace-nowrap transition">Settled</button>
@@ -229,27 +376,27 @@
 
         <div id="customer-list" class="flex-1 overflow-y-auto divide-y divide-zinc-100 pb-24"></div>
 
-        <button id="add-customer-fab" type="button" class="absolute bottom-20 right-4 flex items-center gap-2 bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-xs uppercase tracking-wide px-4 py-3 rounded-full shadow-lg transition active:scale-95">
-          <i data-lucide="user-plus" class="w-4 h-4 text-cyan-300"></i>
+        <button id="add-customer-fab" type="button" class="brand-btn absolute bottom-20 right-4 flex items-center gap-2 font-bold text-xs uppercase tracking-wide px-4 py-3 rounded-full shadow-lg transition active:scale-95">
+          <i data-lucide="user-plus" class="w-4 h-4 text-white"></i>
           <span>Add Customer</span>
         </button>
       </main>
 
       <!-- VIEW: CUSTOMER DETAIL LEDGER -->
       <section id="view-customer-detail" class="hidden flex-1 flex flex-col overflow-hidden bg-zinc-50 absolute inset-0 z-20">
-        <div class="bg-zinc-950 text-white px-4 py-3 flex items-center justify-between shrink-0">
+        <div class="theme-header text-white px-4 py-3 flex items-center justify-between shrink-0">
           <div class="flex items-center gap-3 min-w-0">
             <button id="back-to-home-btn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-800">
-              <i data-lucide="arrow-left" class="w-5 h-5 text-cyan-200"></i>
+              <i data-lucide="arrow-left" class="w-5 h-5 text-white"></i>
             </button>
-            <div id="detail-avatar" class="w-9 h-9 rounded-full bg-cyan-200 text-zinc-950 flex items-center justify-center font-bold text-sm shrink-0">A</div>
+            <div id="detail-avatar" class="w-9 h-9 rounded-full bg-white text-red-700 flex items-center justify-center font-bold text-sm shrink-0">A</div>
             <div class="min-w-0">
               <h2 id="detail-name" class="font-bold text-base truncate">Customer Name</h2>
               <p id="detail-phone" class="text-xs text-zinc-400 truncate">+91 9876543210</p>
             </div>
           </div>
           <div class="flex items-center gap-1">
-            <button id="edit-customer-btn" type="button" title="Edit Customer" class="p-2 rounded-lg hover:bg-zinc-800 text-cyan-200">
+            <button id="edit-customer-btn" type="button" title="Edit Customer" class="p-2 rounded-lg hover:bg-zinc-800 text-white">
               <i data-lucide="pencil" class="w-4 h-4"></i>
             </button>
             <button id="delete-customer-btn" type="button" title="Delete Customer" class="p-2 rounded-lg hover:bg-zinc-800 text-rose-300">
@@ -264,7 +411,7 @@
             <p id="detail-balance-amount" class="text-2xl font-extrabold text-emerald-600">₹0</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="remind-whatsapp-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-50 text-zinc-900 border border-cyan-200 hover:bg-cyan-100 text-xs font-semibold transition">
+            <button id="remind-whatsapp-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 text-zinc-900 border border-rose-200 hover:bg-rose-100 text-xs font-semibold transition">
               <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i> Remind
             </button>
             <button id="export-customer-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 text-zinc-800 hover:bg-zinc-200 text-xs font-semibold transition">
@@ -289,7 +436,7 @@
       <main id="view-reports" class="hidden flex-1 overflow-y-auto bg-zinc-50 p-4 pb-24 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-bold text-zinc-900">Business Report</h2>
-          <button id="export-all-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-950 text-cyan-200 text-xs font-semibold hover:bg-zinc-800">
+          <button id="export-all-csv-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl brand-btn text-xs font-semibold">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export All CSV
           </button>
         </div>
@@ -343,15 +490,31 @@
               <input id="set-upi" type="text" placeholder="shop@upi" class="w-full px-3 py-2 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
             </div>
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-semibold text-xs active:scale-[0.98] transition">Save Profile</button>
+          <button type="submit" class="w-full py-2.5 rounded-xl brand-btn font-semibold text-xs active:scale-[0.98] transition">Save Profile</button>
         </form>
+
+        <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-xs flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background: var(--bg-tint); color: var(--brand);">
+              <i data-lucide="contrast" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="text-sm font-bold text-zinc-900">App Theme</p>
+              <p id="theme-mode-label" class="text-[11px] text-zinc-500">Light Theme</p>
+            </div>
+          </div>
+          <label class="theme-switch" title="Switch Light / Dark Theme" aria-label="Switch App Theme">
+            <input id="theme-toggle-settings" type="checkbox" class="theme-toggle-input" />
+            <span class="theme-slider"></span>
+          </label>
+        </div>
 
         <div class="bg-white p-4 rounded-2xl border border-zinc-200 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-zinc-800"></i> Security &amp; Auto-Backup
+              <i data-lucide="shield-check" class="w-4 h-4 text-red-600"></i> Security &amp; Auto-Backup
             </h3>
-            <span id="backup-status-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-50 text-zinc-800 border border-cyan-200">Every 10m</span>
+            <span id="backup-status-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-red-700 border border-rose-200">Every 10m</span>
           </div>
           <p id="last-backup-text" class="text-xs text-zinc-500">Your ledger backs up automatically to the cloud every 10 minutes.</p>
 
@@ -379,7 +542,7 @@
 
       <!-- BOTTOM NAVIGATION BAR -->
       <nav id="bottom-nav" class="bg-white border-t border-zinc-200 grid grid-cols-3 py-2 px-2 shrink-0 z-10">
-        <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-zinc-950">
+        <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-red-600">
           <i data-lucide="users" class="w-5 h-5"></i>
           <span class="text-[11px] font-bold">Parties</span>
         </button>
@@ -398,7 +561,7 @@
     <div id="modal-customer" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
         <div class="flex items-center justify-between mb-4">
-          <h3 id="modal-customer-title" class="text-base font-bold text-zinc-950">Add New Customer</h3>
+          <h3 id="modal-customer-title" class="text-base font-bold text-red-600">Add New Customer</h3>
           <button id="close-customer-modal" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100">
             <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
           </button>
@@ -417,7 +580,7 @@
             <label class="block text-xs font-semibold text-zinc-600 mb-1">Address / Note (Optional)</label>
             <input id="cust-note" type="text" placeholder="e.g. Main Market, Dehradun" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-cyan-200 font-bold text-sm">Save Customer</button>
+          <button type="submit" class="w-full py-3 rounded-xl brand-btn font-bold text-sm">Save Customer</button>
         </form>
       </div>
     </div>
@@ -462,19 +625,19 @@
     <div id="modal-accounts" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold text-zinc-950">Switch Business Account</h3>
+          <h3 class="text-base font-bold text-red-600">Switch Business Account</h3>
           <button id="close-accounts-modal" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100">
             <i data-lucide="x" class="w-5 h-5 text-zinc-500"></i>
           </button>
         </div>
         <div id="accounts-list" class="space-y-2 max-h-60 overflow-y-auto mb-3"></div>
-        <button id="add-new-account-btn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-zinc-950 font-semibold text-sm hover:bg-cyan-100">+ Sign In with Another Email</button>
+        <button id="add-new-account-btn" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-red-600 font-semibold text-sm hover:bg-rose-100">+ Sign In with Another Email</button>
       </div>
     </div>
 
     <div id="modal-confirm" class="hidden fixed inset-0 bg-zinc-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
       <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-xl border border-zinc-200">
-        <h3 id="confirm-title" class="text-base font-bold text-zinc-950">Confirm</h3>
+        <h3 id="confirm-title" class="text-base font-bold text-red-600">Confirm</h3>
         <p id="confirm-message" class="text-xs text-zinc-600 mt-1.5 mb-4"></p>
         <input id="confirm-input" type="password" maxlength="6" inputmode="numeric" placeholder="Enter 4-digit PIN" class="hidden w-full px-3 py-2 mb-4 rounded-xl border border-zinc-200 text-sm outline-none focus:border-zinc-950" />
         <div class="flex gap-2">
@@ -485,7 +648,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-zinc-950 text-cyan-200 border border-zinc-800 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-red-600 text-white border border-zinc-800 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
   </div>
 
   <script>
@@ -723,7 +886,7 @@
         const fb = getFirebase();
 
         if (!fb || acc.isDemo) {
-          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-300 inline-block';
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-300 inline-block';
           $('sync-label').textContent = acc.isDemo ? 'Demo mode (local)' : 'Saved locally';
           return;
         }
@@ -751,7 +914,7 @@
           state.lastBackupAt = nowStr;
           saveStore();
 
-          $('sync-dot').className = 'w-2 h-2 rounded-full bg-cyan-300 inline-block';
+          $('sync-dot').className = 'w-2 h-2 rounded-full bg-emerald-300 inline-block';
           $('sync-label').textContent = `Backed up ${nowStr}`;
           if ($('last-backup-text')) {
             $('last-backup-text').textContent = `Auto-backup runs every 10 minutes. Last backed up at ${nowStr}.`;
@@ -843,7 +1006,7 @@
         if (!list.length) {
           container.innerHTML = `
             <div class="text-center py-12 px-4">
-              <div class="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 text-zinc-600 flex items-center justify-center mx-auto mb-3">
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-zinc-600 flex items-center justify-center mx-auto mb-3">
                 <i data-lucide="users" class="w-6 h-6"></i>
               </div>
               <p class="text-sm font-semibold text-zinc-700">No customers found</p>
@@ -860,12 +1023,12 @@
           const lastTx = (c.transactions || [])[c.transactions.length - 1];
           const sub = lastTx ? `${lastTx.date}${lastTx.note ? ' • ' + escapeHtml(lastTx.note) : ''}` : (c.phone || 'No entries yet');
           const remindHtml = bal > 0
-            ? `<span data-remind-id="${c.id}" class="remind-inline inline-flex items-center gap-0.5 text-[10px] font-bold text-cyan-800 hover:underline mt-0.5">REMIND &gt;</span>`
+            ? `<span data-remind-id="${c.id}" class="remind-inline inline-flex items-center gap-0.5 text-[10px] font-bold text-red-700 hover:underline mt-0.5">REMIND &gt;</span>`
             : '';
           return `
             <div data-cust-id="${c.id}" role="button" tabindex="0" class="customer-row w-full bg-white px-4 py-3 flex items-center justify-between text-left hover:bg-zinc-50 transition cursor-pointer">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-full bg-cyan-100 text-zinc-950 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(c.name.charAt(0).toUpperCase())}</div>
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-red-600 font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(c.name.charAt(0).toUpperCase())}</div>
                 <div class="min-w-0">
                   <p class="font-semibold text-sm text-zinc-900 truncate">${escapeHtml(c.name)}</p>
                   <p class="text-xs text-zinc-400 truncate">${sub}</p>
@@ -1033,7 +1196,7 @@
 
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           const active = btn.dataset.nav === tab;
-          btn.className = 'nav-btn flex flex-col items-center gap-0.5 py-1 ' + (active ? 'text-zinc-950 font-bold' : 'text-zinc-400 font-semibold');
+          btn.className = 'nav-btn flex flex-col items-center gap-0.5 py-1 ' + (active ? 'text-red-600 font-bold' : 'text-zinc-400 font-semibold');
         });
         if (tab === 'reports') renderReports();
       }
@@ -1074,25 +1237,24 @@
       }
 
       // ==================== AUTH & INTERACTIVE CONTROLS ====================
-      $('tab-login').addEventListener('click', () => {
-        authMode = 'login';
-        $('tab-login').className = 'py-2.5 text-sm font-semibold rounded-xl bg-zinc-950 text-cyan-200 shadow-xs transition-all active:scale-95';
-        $('tab-signup').className = 'py-2.5 text-sm font-semibold rounded-xl text-zinc-500 hover:text-zinc-900 transition-all active:scale-95';
-        $('signup-fields').classList.add('hidden');
-        $('auth-submit-btn').textContent = 'Sign In';
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isSignup = mode === 'signup';
+        $('signup-fields').classList.toggle('hidden', !isSignup);
+        $('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Login';
+        const switchBtn = $('auth-switch-mode-btn');
+        if (switchBtn) switchBtn.textContent = isSignup ? 'Already have an account? Login' : 'Create New Account';
+        $('forgot-password-link').classList.toggle('hidden', isSignup);
         $('auth-error').classList.add('hidden');
         $('auth-success').classList.add('hidden');
-      });
-
-      $('tab-signup').addEventListener('click', () => {
-        authMode = 'signup';
-        $('tab-signup').className = 'py-2.5 text-sm font-semibold rounded-xl bg-zinc-950 text-cyan-200 shadow-xs transition-all active:scale-95';
-        $('tab-login').className = 'py-2.5 text-sm font-semibold rounded-xl text-zinc-500 hover:text-zinc-900 transition-all active:scale-95';
-        $('signup-fields').classList.remove('hidden');
-        $('auth-submit-btn').textContent = 'Create Account';
-        $('auth-error').classList.add('hidden');
-        $('auth-success').classList.add('hidden');
-      });
+      }
+      $('tab-login').addEventListener('click', () => setAuthMode('login'));
+      $('tab-signup').addEventListener('click', () => setAuthMode('signup'));
+      if ($('auth-switch-mode-btn')) {
+        $('auth-switch-mode-btn').addEventListener('click', () => {
+          setAuthMode(authMode === 'login' ? 'signup' : 'login');
+        });
+      }
 
       $('toggle-password-btn').addEventListener('click', () => {
         const inp = $('auth-password');
@@ -1157,7 +1319,7 @@
           err.classList.remove('hidden');
         } finally {
           btn.disabled = false;
-          btn.textContent = authMode === 'signup' ? 'Create Account' : 'Sign In';
+          btn.textContent = authMode === 'signup' ? 'Create Account' : 'Login';
         }
       });
 
@@ -1172,7 +1334,7 @@
       $('back-to-login-btn').addEventListener('click', () => {
         $('forgot-panel').classList.add('hidden');
         $('auth-form').classList.remove('hidden');
-        $('auth-tabs').classList.remove('hidden');
+        
       });
 
       $('forgot-send-form').addEventListener('submit', async (e) => {
@@ -1242,7 +1404,7 @@
           document.querySelectorAll('.filter-chip').forEach((c) => {
             const active = c.dataset.filter === currentFilter;
             c.className = 'filter-chip px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ' +
-              (active ? 'bg-zinc-950 text-cyan-200' : 'bg-zinc-100 text-zinc-700');
+              (active ? 'bg-red-600 text-white' : 'bg-zinc-100 text-zinc-700');
           });
           renderHome();
         });
@@ -1417,7 +1579,7 @@
             title: 'Set 4-Digit App PIN',
             message: 'Enter a 4-digit PIN to lock your ledger on startup.',
             okText: 'Save PIN',
-            okClass: 'bg-zinc-950 text-cyan-200',
+            okClass: 'bg-red-600 text-white',
             showInput: true,
             onOk: () => {
               const val = $('confirm-input').value.trim();
@@ -1463,12 +1625,12 @@
 
       $('account-switcher-btn').addEventListener('click', () => {
         $('accounts-list').innerHTML = state.accounts.map((a) => `
-          <button data-acc-id="${a.id}" type="button" class="switch-acc-row w-full p-3 rounded-xl border ${a.id === state.currentAccountId ? 'border-zinc-950 bg-cyan-50' : 'border-zinc-200'} flex items-center justify-between text-left">
+          <button data-acc-id="${a.id}" type="button" class="switch-acc-row w-full p-3 rounded-xl border ${a.id === state.currentAccountId ? 'border-zinc-950 bg-rose-50' : 'border-zinc-200'} flex items-center justify-between text-left">
             <div>
               <p class="font-bold text-sm text-zinc-900">${escapeHtml(a.businessName)}</p>
               <p class="text-xs text-zinc-500">${escapeHtml(a.identifier)}</p>
             </div>
-            ${a.id === state.currentAccountId ? '<span class="text-xs font-bold text-cyan-800">Active</span>' : ''}
+            ${a.id === state.currentAccountId ? '<span class="text-xs font-bold text-red-700">Active</span>' : ''}
           </button>`).join('');
         $('accounts-list').querySelectorAll('.switch-acc-row').forEach((row) => {
           row.addEventListener('click', () => {
@@ -1508,6 +1670,27 @@
       $('confirm-ok-btn').addEventListener('click', () => {
         $('modal-confirm').classList.add('hidden');
         if (confirmCallback) confirmCallback();
+      });
+
+      // ==================== THEME SLIDER (LIGHT / DARK) ====================
+      const THEME_KEY = 'khataflow_theme';
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        document.querySelectorAll('.theme-toggle-input').forEach((el) => {
+          el.checked = isDark;
+        });
+        const lbl = $('theme-mode-label');
+        if (lbl) lbl.textContent = isDark ? 'Dark Theme' : 'Light Theme';
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+      applyTheme(savedTheme);
+      document.querySelectorAll('.theme-toggle-input').forEach((el) => {
+        el.addEventListener('change', (e) => {
+          applyTheme(e.target.checked ? 'dark' : 'light');
+        });
       });
 
       // ==================== INIT ====================
